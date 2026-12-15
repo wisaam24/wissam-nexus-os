@@ -3,13 +3,14 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 
+type PageTab = "home" | "about" | "services" | "contact";
 type TrackFilter =
   | "الكل"
   | "إدارة وتطوير المواهب"
-  | "تعهيد حفلات الزواج"
-  | "الفرقة وهندسة الصوت";
+  | "تعهيد المواهب والفرق"
+  | "العازفون وهندسة الصوت";
 
-type MemberInfo = {
+type TeamMember = {
   id: string;
   name: string;
   role: string;
@@ -20,38 +21,55 @@ type MemberInfo = {
   badge: string;
 };
 
-type ArtService = {
+type ServiceItem = {
   code: string;
   title: string;
   track: Exclude<TrackFilter, "الكل">;
-  desc: string;
+  description: string;
 };
 
-type RequestRecord = {
+type WorkOrder = {
   id: string;
   title: string;
   owner: string;
   track: string;
   output: string;
-  amountSar: number;
+  valueSar: number;
   approved: boolean;
 };
 
-const BRAND_NAME = "وسام النغم القابضة";
-const LEADER_NAME = "وسام النغم";
-const PHONE_NUMBER = "0534999409";
-const EMAIL_ADDRESS = "info@wissam.sa";
+const LICENSE_INFO = {
+  entityName: "مؤسسة وسام النغم القابضة",
+  brandEnglish: "WISSAM",
+  authority: "الهيئة العامة للترفيه - الإدارة العامة للتراخيص",
+  licenseTitle: "ترخيص إدارة أعمال المواهب الفنية والترفيهية",
+  licenseNumber: "2411210206",
+  crNumber: "1128194627",
+  unifiedNumber: "7039471417",
+  issueDate: "2024/11/21",
+  expiryDate: "2028/11/21",
+  address: "الشيخ علي حمد الصالحي - حي الصالحية - عنيزة - القصيم - 3230",
+  scopeSummary:
+    "إدارة وتعهدات وتطوير المواهب الفنية والترفيهية والتنسيق مع الفنانين والموهوبين والفرق الموسيقية والأوركسترا والعازفين ومهندسي الصوت لتقديم عروضهم في المناسبات والفعاليات الخاصة والمرخصة وفق أنظمة الهيئة العامة للترفيه.",
+  disclaimer:
+    "هذا الترخيص خاضع لجميع أنظمة الهيئة العامة للترفيه، ولا يخول حامله تنظيم الفعاليات والعروض الترفيهية.",
+  phone: "0534999409",
+  email: "info@wissam.sa",
+  geaSite: "gea.gov.sa",
+  geaHotline: "+966 800 128 2222",
+};
 
-const TEAM: MemberInfo[] = [
+const TEAM_MEMBERS: TeamMember[] = [
   {
     id: "lena",
     name: "لينا",
-    role: "صانعة أفكار تسويق الحفلات والمواهب",
-    track: "تعهيد حفلات الزواج",
-    focus: "توليد أفكار تسويقية ونصوص لجذب أهل الحفل وإبراز المواهب",
+    role: "صانعة أفكار تسويق المواهب والحفلات",
+    track: "تعهيد المواهب والفرق",
+    focus: "إعداد أفكار تسويقية ونصوص تعريفية لخدمات التعاقد وتطوير المواهب",
     sampleOutput:
-      "فكرة تسويقية: إبراز راحة أهل الحفل عبر تعاقد واحد يشمل الفرقة الفنية والعازفين ومهندسي الصوت، مع نماذج من تطوير المواهب.",
-    quickAsk: "أفكار تسويقية لجذب أهل الحفل لحجز الفرقة الفنية لحفلات الزواج",
+      "فكرة تسويقية: إبراز وضوح التعاقد وتوفير الكوادر الفنية والعازفين ومهندسي الصوت للمناسبات وحفلات الزواج، مع عرض مسارات تطوير المواهب.",
+    quickAsk:
+      "أفكار تسويقية لتعريف أهل الحفل بخدمات توفير الكوادر الفنية والعازفين ومهندسي الصوت",
     badge: "ل",
   },
   {
@@ -59,429 +77,826 @@ const TEAM: MemberInfo[] = [
     name: "عبدالله",
     role: "مسؤول إدارة وتطوير المواهب الفنية",
     track: "إدارة وتطوير المواهب",
-    focus: "تقييم المواهب وصقل أدائها وتجهيزها للبروفات والحفلات",
+    focus: "تقييم المواهب الفنية وصقل الأداء وتجهيز البروفات والمشاركات",
     sampleOutput:
-      "خطة تطوير موهبة: تقييم مستوى الأداء، تحديد نقاط التطوير، عمل بروفات مع العازفين، وتجهيز الموهبة للمشاركات والحفلات.",
-    quickAsk: "خطة إدارة وتطوير المواهب الفنية وتجهيزها للحفلات",
+      "خطة تطوير موهبة: تقييم الأداء الفردي والجماعي، صقل المهارات، إجراء بروفات تنسيقية، وتجهيز الموهبة للظهور في المناسبات.",
+    quickAsk: "خطة إدارة وتطوير المواهب الفنية وتجهيزها للبروفات والمشاركات",
     badge: "ع",
   },
   {
     id: "abdulaziz",
     name: "عبدالعزيز",
-    role: "مسؤول التعاقد مع أهل الحفل",
-    track: "تعهيد حفلات الزواج",
-    focus: "صياغة عروض التعاقد مع أهل الحفل وإتمام حجوزات الزواج",
+    role: "مسؤول التعاقد وتعهيد المواهب",
+    track: "تعهيد المواهب والفرق",
+    focus: "صياغة عروض التعاقد مع أهل الحفل والعملاء وتوضيح نطاق التعهيد",
     sampleOutput:
-      "عرض متعهد حفلة زواج: تحديد الفرقة الفنية، العازفين، مهندسي الصوت، مدة الحفل، السعر، وآلية تثبيت الموعد.",
-    quickAsk: "مسودة عرض تعاقد مع أهل الحفل لتعهد حفل زواج وتوفير الفرقة",
+      "عرض تعاقد: تحديد الكوادر الفنية، العازفين، مهندسي الصوت، مدة المشاركة، المقابل المالي، وآلية تثبيت الموعد ضمن ضوابط الترخيص.",
+    quickAsk:
+      "مسودة عرض تعاقد مع أهل الحفل لتوفير الكوادر الفنية والعازفين ومهندسي الصوت",
     badge: "ز",
   },
   {
     id: "mohammed",
     name: "محمد",
     role: "كبير مهندسي الصوت",
-    track: "الفرقة وهندسة الصوت",
-    focus: "هندسة الصوت وموازنة الفنانين والعازفين وتجهيز القاعة",
+    track: "العازفون وهندسة الصوت",
+    focus: "تجهيز التوزيع الصوتي وموازنة الفنانين والعازفين وفحص المعدات",
     sampleOutput:
-      "خطة الصوت: معاينة مكان الحفل، توزيع السماعات، موازنة صوت الفنانين مع العازفين، وفحص الصوت قبل بدء الحفل.",
-    quickAsk: "خطة هندسة الصوت وموازنة الفرقة والعازفين في حفل زواج",
+      "خطة الصوت: معاينة الموقع، توزيع السماعات، موازنة صوت المؤدين مع العازفين، واختبار الأجهزة قبل بدء المشاركة.",
+    quickAsk: "خطة هندسة الصوت وموازنة المؤدين والعازفين في حفل زواج",
     badge: "م",
   },
   {
     id: "khaled",
     name: "خالد",
-    role: "منسق الحفلات وتشغيل الفرقة",
-    track: "الفرقة وهندسة الصوت",
-    focus: "تنسيق مواعيد الفرقة والعازفين ومهندسي الصوت وإدارة وقت الحفل",
+    role: "منسق التشغيل والمواعيد الفنية",
+    track: "العازفون وهندسة الصوت",
+    focus: "تنسيق مواعيد وصول العازفين والفرق ومهندسي الصوت والالتزام بالجدول",
     sampleOutput:
-      "جدول تشغيل الحفل: وصول مهندسي الصوت والتركيب، وصول العازفين والفنانين، ترتيب الفقرات، والتنسيق مع أهل الحفل.",
-    quickAsk: "جدول تشغيل كامل لحفل زواج وتنسيق الفرقة ومهندسي الصوت",
+      "جدول تشغيل: وصول مهندسي الصوت والتركيب، وصول العازفين والفنانين، وتسلسل الفقرات الفنية بدقة وانضباط.",
+    quickAsk:
+      "جدول تشغيل كامل لمشاركة الفرقة والعازفين ومهندسي الصوت في مناسبة زواج",
     badge: "خ",
   },
   {
     id: "noura",
     name: "نورة",
-    role: "مسؤولة عقود والتزامات الحفلات",
-    track: "تعهيد حفلات الزواج",
-    focus: "توضيح بنود العقود والالتزامات بين المؤسسة وأهل الحفل والمواهب",
+    role: "مسؤولة العقود والالتزامات النظامية",
+    track: "تعهيد المواهب والفرق",
+    focus: "ضبط بنود العقود وحقوق الأطراف والالتزام بأنظمة الترخيص",
     sampleOutput:
-      "بنود الاتفاق: توضيح مخرجات التعاقد، التوقيت، متطلبات الموقع، وآليات التأكيد لضمان وضوح الحقوق والالتزامات.",
-    quickAsk: "أهم بنود التعاقد مع أهل الحفل لضمان وضوح الالتزامات",
+      "ضوابط التعاقد: توضيح المخرجات، التوقيت، متطلبات الموقع، وحفظ حقوق المؤسسة والعملاء والمواهب بوضوح.",
+    quickAsk: "أهم بنود التعاقد مع العملاء لضمان وضوح الالتزامات والمواعيد",
     badge: "ن",
   },
 ];
 
-const ART_SERVICES: ArtService[] = [
+const SERVICES_LIST: ServiceItem[] = [
   {
     code: "ART-01",
     title: "إدارة وتطوير المواهب الفنية",
     track: "إدارة وتطوير المواهب",
-    desc: "اكتشاف المواهب الفنية، تدريبها وتطوير أدائها، وتجهيزها للمشاركات والحفلات.",
+    description:
+      "رعاية وتطوير المواهب الفنية والترفيهية، صقل الأداء، وتنسيق البروفات والمشاركات وفق أنظمة الهيئة العامة للترفيه.",
   },
   {
     code: "ART-02",
-    title: "متعهدي حفلات الزواج والتعاقد مع أهل الحفل",
-    track: "تعهيد حفلات الزواج",
-    desc: "التعاقد المباشر مع أهل الحفل لتعهد حفل الزواج وتنظيم المواعيد والالتزامات.",
+    title: "تعهيد المواهب والفرق الفنية لأهل الحفل والعملاء",
+    track: "تعهيد المواهب والفرق",
+    description:
+      "التعاقد المباشر مع أهل الحفل والجهات لتوفير الكوادر الفنية والفرق الموسيقية والأوركسترا والمؤدين في المناسبات الخاصة والمرخصة.",
   },
   {
     code: "ART-03",
-    title: "توفير الفرقة الفنية (فنانون وعازفون)",
-    track: "الفرقة وهندسة الصوت",
-    desc: "توفير الفنانين والعازفين وتنسيق الفقرات الفنية بما يناسب حفل الزواج.",
+    title: "توفير العازفين وتنسيق الفقرات الفنية",
+    track: "العازفون وهندسة الصوت",
+    description:
+      "توفير العازفين والفرق الجماعية وتنسيق الوصلات الموسيقية والفنية بما يلائم طبيعة المناسبة وحفلات الزواج.",
   },
   {
     code: "ART-04",
     title: "هندسة الصوت وتجهيز وموازنة المعدات",
-    track: "الفرقة وهندسة الصوت",
-    desc: "توفير مهندسي الصوت لضبط التوزيع الصوتي، موازنة الأداء، وفحص المعدات.",
+    track: "العازفون وهندسة الصوت",
+    description:
+      "توفير مهندسي الصوت لضبط التوزيع الصوتي، موازنة المستويات الصوتية، وفحص جاهزية المعدات الصوتية.",
   },
 ];
 
 const FILTERS: TrackFilter[] = [
   "الكل",
   "إدارة وتطوير المواهب",
-  "تعهيد حفلات الزواج",
-  "الفرقة وهندسة الصوت",
+  "تعهيد المواهب والفرق",
+  "العازفون وهندسة الصوت",
 ];
 
-function generatePracticalOutput(memberName: string, promptText: string): string {
-  return `مخرج عملي من ${memberName} بخصوص (${promptText}): تجهيز خطوات واضحة للتنفيذ، تحديد المسؤوليات، وجاهزية للمراجعة والاعتماد.`;
+function BrandLogo({ lightText = false }: { lightText?: boolean }) {
+  return (
+    <div className="flex items-center gap-3">
+      <svg
+        width="44"
+        height="40"
+        viewBox="0 0 88 76"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-label="شعار وسام"
+        className="shrink-0"
+      >
+        <path
+          d="M8 10L27 64L44 16L61 64L80 10"
+          stroke={lightText ? "#FFFFFF" : "#0D151E"}
+          strokeWidth="6.5"
+          strokeLinecap="square"
+          strokeLinejoin="miter"
+        />
+        <path
+          d="M21 10L34 46"
+          stroke={lightText ? "#FFFFFF" : "#0D151E"}
+          strokeWidth="5"
+        />
+        <path
+          d="M54 10L44 38"
+          stroke="#E91E63"
+          strokeWidth="5.5"
+          strokeLinecap="square"
+        />
+        <path
+          d="M67 10L56 41"
+          stroke={lightText ? "#FFFFFF" : "#0D151E"}
+          strokeWidth="5"
+        />
+        <path
+          d="M46 28H79"
+          stroke="#E91E63"
+          strokeWidth="5.5"
+          strokeLinecap="square"
+        />
+      </svg>
+      <div className="leading-tight">
+        <span
+          className={`block text-sm font-black ${
+            lightText ? "text-white" : "text-[#0D151E]"
+          }`}
+        >
+          {LICENSE_INFO.entityName}
+        </span>
+        <span className="block font-mono text-[10px] font-bold tracking-[0.2em] text-[#E91E63]">
+          {LICENSE_INFO.brandEnglish}
+        </span>
+      </div>
+    </div>
+  );
 }
 
-export default function HomePage() {
+export default function CorporateHomePage() {
+  const [activeTab, setActiveTab] = useState<PageTab>("home");
   const [selectedFilter, setSelectedFilter] = useState<TrackFilter>("الكل");
-  const [selectedMemberName, setSelectedMemberName] = useState<string>("لينا");
-  const [queryText, setQueryText] = useState<string>("");
-  const [requestInput, setRequestInput] = useState<string>("");
-  const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [selectedMember, setSelectedMember] = useState<string>("لينا");
+  const [searchText, setSearchText] = useState<string>("");
+  const [requestText, setRequestText] = useState<string>("");
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const [records, setRecords] = useState<RequestRecord[]>([
+  const [contactForm, setContactForm] = useState({
+    fullName: "",
+    phone: "",
+    serviceType: "تعهيد كوادر فنية وعازفين ومهندسي صوت لحفل زواج",
+    notes: "",
+  });
+  const [contactSent, setContactSent] = useState<boolean>(false);
+
+  const [orders, setOrders] = useState<WorkOrder[]>([
     {
-      id: "r-1",
-      title: "أفكار تسويقية لتعهد حفلات الزواج وتوفير الفرقة ومهندسي الصوت",
+      id: "ord-1",
+      title:
+        "أفكار تسويقية لتعريف العملاء بتوفير الكوادر الفنية والعازفين ومهندسي الصوت",
       owner: "لينا",
-      track: "تعهيد حفلات الزواج",
+      track: "تعهيد المواهب والفرق",
       output:
-        "3 زوايا تسويقية: راحة أهل الحفل بعقد متكامل، جودة الفرقة والعازفين، ودقة هندسة الصوت.",
-      amountSar: 95000,
+        "رسائل تعريفية واضحة تبرز التعاقد النظامي وتوفير العازفين ومهندسي الصوت وتطوير المواهب.",
+      valueSar: 95000,
       approved: false,
     },
     {
-      id: "r-2",
-      title: "خطة إدارة وتطوير المواهب الفنية وتجهيزها للبروفات والحفلات",
+      id: "ord-2",
+      title: "خطة إدارة وتطوير المواهب الفنية وتنسيق البروفات",
       owner: "عبدالله",
       track: "إدارة وتطوير المواهب",
       output:
-        "تقييم الموهبة، تطوير الأداء، إجراء بروفات مشتركة مع العازفين، وتجهيزها للمشاركات.",
-      amountSar: 110000,
+        "تقييم المواهب، صقل الأداء، إجراء بروفات مشتركة، وتجهيز المشاركات وفق الضوابط.",
+      valueSar: 110000,
       approved: true,
     },
   ]);
 
   const filteredServices = useMemo(() => {
-    const q = queryText.trim().toLowerCase();
-    return ART_SERVICES.filter((item) => {
-      const trackOk = selectedFilter === "الكل" || item.track === selectedFilter;
-      const textOk =
+    const q = searchText.trim().toLowerCase();
+    return SERVICES_LIST.filter((item) => {
+      const okFilter =
+        selectedFilter === "الكل" || item.track === selectedFilter;
+      const okQuery =
         !q ||
         item.title.toLowerCase().includes(q) ||
-        item.desc.toLowerCase().includes(q) ||
+        item.description.toLowerCase().includes(q) ||
         item.track.toLowerCase().includes(q);
-      return trackOk && textOk;
+      return okFilter && okQuery;
     });
-  }, [selectedFilter, queryText]);
+  }, [selectedFilter, searchText]);
 
   const approvedTotalSar = useMemo(() => {
-    return records
-      .filter((r) => r.approved)
-      .reduce((sum, r) => sum + r.amountSar, 250000);
-  }, [records]);
+    return orders
+      .filter((o) => o.approved)
+      .reduce((sum, o) => sum + o.valueSar, 250000);
+  }, [orders]);
 
-  const addRequest = (textValue: string, memberName: string) => {
-    const clean = textValue.trim();
+  const pushOrder = (promptValue: string, ownerName: string) => {
+    const clean = promptValue.trim();
     if (!clean) return;
+    const chosen =
+      TEAM_MEMBERS.find((m) => m.name === ownerName) || TEAM_MEMBERS[0];
 
-    const chosen = TEAM.find((m) => m.name === memberName) || TEAM[0];
-    const nextItem: RequestRecord = {
-      id: `req-${Date.now()}`,
+    const nextOrder: WorkOrder = {
+      id: `ord-${Date.now()}`,
       title: clean,
       owner: chosen.name,
       track: chosen.track,
-      output: generatePracticalOutput(chosen.name, clean),
-      amountSar: 120000,
+      output: `مخرج عملي من ${chosen.name} بخصوص (${clean}): إعداد خطة واضحة للتنفيذ ضمن نطاق الترخيص وجاهزة للاعتماد.`,
+      valueSar: 120000,
       approved: false,
     };
-
-    setRecords((prev) => [nextItem, ...prev]);
+    setOrders((prev) => [nextOrder, ...prev]);
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleOrderSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!requestInput.trim()) return;
-    addRequest(requestInput, selectedMemberName);
-    setRequestInput("");
+    if (!requestText.trim()) return;
+    pushOrder(requestText, selectedMember);
+    setRequestText("");
   };
 
   const handleApprove = (id: string) => {
-    setRecords((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, approved: true } : item))
+    setOrders((prev) =>
+      prev.map((o) => (o.id === id ? { ...o, approved: true } : o))
     );
   };
 
-  const handleCopy = (label: string, value: string) => {
+  const handleCopy = (label: string, val: string) => {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(value).catch(() => {});
+      navigator.clipboard.writeText(val).catch(() => {});
     }
-    setCopiedField(label);
-    setTimeout(() => setCopiedField(null), 2000);
+    setCopiedKey(label);
+    setTimeout(() => setCopiedKey(null), 2000);
+  };
+
+  const handleContactSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!contactForm.fullName.trim() || !contactForm.phone.trim()) return;
+    setContactSent(true);
+    pushOrder(
+      `طلب تواصل من ${contactForm.fullName} (${contactForm.phone}) بخصوص: ${contactForm.serviceType}`,
+      "عبدالعزيز"
+    );
+    setContactForm({
+      fullName: "",
+      phone: "",
+      serviceType: "تعهيد كوادر فنية وعازفين ومهندسي صوت لحفل زواج",
+      notes: "",
+    });
   };
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#07090d] text-zinc-100">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#07090d]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div>
-            <span className="block text-sm font-black text-white">
-              {BRAND_NAME}
-            </span>
-            <span className="block text-xs text-amber-300">
-              بإشراف {LEADER_NAME} • الأنشطة الفنية وحفلات الزواج
-            </span>
-          </div>
+    <div dir="rtl" className="min-h-screen bg-[#F8F9FB] text-[#0D151E]">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-3.5">
+          <button
+            type="button"
+            onClick={() => setActiveTab("home")}
+            className="text-right"
+          >
+            <BrandLogo />
+          </button>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <a
-              href="#services"
-              className="rounded-xl px-3 py-2 text-xs font-semibold text-zinc-300 hover:bg-white/5 hover:text-white"
+          <nav className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setActiveTab("home")}
+              className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+                activeTab === "home"
+                  ? "bg-[#0D151E] text-white"
+                  : "text-slate-700 hover:bg-slate-100"
+              }`}
             >
-              الأنشطة الفنية
-            </a>
-            <a
-              href="#team"
-              className="rounded-xl px-3 py-2 text-xs font-semibold text-zinc-300 hover:bg-white/5 hover:text-white"
+              الرئيسية
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("about")}
+              className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+                activeTab === "about"
+                  ? "bg-[#0D151E] text-white"
+                  : "text-slate-700 hover:bg-slate-100"
+              }`}
             >
-              فريق العمل
-            </a>
-            <a
-              href="#requests"
-              className="rounded-xl px-3 py-2 text-xs font-semibold text-zinc-300 hover:bg-white/5 hover:text-white"
+              عن المؤسسة والترخيص
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("services")}
+              className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+                activeTab === "services"
+                  ? "bg-[#0D151E] text-white"
+                  : "text-slate-700 hover:bg-slate-100"
+              }`}
             >
-              الأفكار والمهام
-            </a>
+              الأنشطة والفريق
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("contact")}
+              className={`rounded-xl px-3.5 py-2 text-xs font-extrabold transition ${
+                activeTab === "contact"
+                  ? "bg-[#0D151E] text-white"
+                  : "text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              اتصل بنا
+            </button>
             <Link
               href="/office"
-              className="rounded-xl bg-amber-400 px-4 py-2 text-xs font-black text-zinc-950 hover:bg-amber-300"
+              className="mr-1 rounded-xl bg-[#E91E63] px-4 py-2 text-xs font-black text-white shadow-sm hover:opacity-95"
             >
               المكتب التفاعلي ←
             </Link>
-          </div>
+          </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-14 px-6 py-12">
-        <section className="rounded-3xl border border-white/10 bg-zinc-900/60 p-8 text-center">
-          <p className="inline-block rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-1 text-xs font-bold text-amber-300">
-            النشاط الحالي: إدارة وتطوير المواهب الفنية ومتعهدي حفلات الزواج
-          </p>
-          <h1 className="mt-4 text-4xl font-black text-white sm:text-5xl">
-            {BRAND_NAME}
-          </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-zinc-300">
-            نتعاقد مع أهل الحفل كمتعهدي حفلات زواج بتوفير الفرقة الفنية من
-            فنانين وعازفين ومهندسي صوت، مع إدارة وتطوير المواهب الفنية.
-          </p>
+      <main className="mx-auto max-w-7xl space-y-12 px-6 py-10">
+        {activeTab === "home" && (
+          <>
+            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+              <div className="grid gap-8 p-8 lg:grid-cols-12 lg:items-center lg:p-10">
+                <div className="space-y-5 lg:col-span-7">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#E91E63]/25 bg-[#E91E63]/10 px-3.5 py-1 text-xs font-extrabold text-[#E91E63]">
+                    <span>ترخيص الهيئة العامة للترفيه رقم {LICENSE_INFO.licenseNumber}</span>
+                  </div>
 
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/office"
-              className="rounded-2xl bg-amber-400 px-6 py-3 text-sm font-black text-zinc-950 hover:bg-amber-300"
-            >
-              دخول المكتب التفاعلي
-            </Link>
-            <a
-              href="#requests"
-              className="rounded-2xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-white hover:bg-white/10"
-            >
-              اطلب فكرة أو خطة
-            </a>
-          </div>
+                  <h1 className="text-3xl font-black leading-tight text-[#0D151E] sm:text-5xl">
+                    {LICENSE_INFO.entityName}
+                  </h1>
 
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5 text-right">
-              <p className="text-[11px] text-zinc-400">قيمة الأعمال المعتمدة</p>
-              <p className="mt-1 font-mono text-base font-extrabold text-emerald-400">
-                {approvedTotalSar.toLocaleString("ar-SA")} ر.س
-              </p>
-            </div>
-            <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5 text-right">
-              <p className="text-[11px] text-zinc-400">الأنشطة المعتمدة</p>
-              <p className="mt-1 text-base font-extrabold text-white">
-                {ART_SERVICES.length} أنشطة فنية
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => handleCopy("phone", PHONE_NUMBER)}
-              className="rounded-2xl border border-white/10 bg-black/40 p-3.5 text-right hover:border-amber-400/40"
-            >
-              <p className="text-[11px] text-zinc-400">
-                الهاتف ({copiedField === "phone" ? "تم النسخ" : "نسخ"})
-              </p>
-              <p dir="ltr" className="mt-1 font-mono text-sm font-bold text-amber-300">
-                {PHONE_NUMBER}
-              </p>
-            </button>
-            <button
-              type="button"
-              onClick={() => handleCopy("email", EMAIL_ADDRESS)}
-              className="rounded-2xl border border-white/10 bg-black/40 p-3.5 text-right hover:border-amber-400/40"
-            >
-              <p className="text-[11px] text-zinc-400">
-                البريد ({copiedField === "email" ? "تم النسخ" : "نسخ"})
-              </p>
-              <p className="mt-1 truncate font-mono text-sm font-bold text-zinc-100">
-                {EMAIL_ADDRESS}
-              </p>
-            </button>
-          </div>
-        </section>
+                  <p className="text-base font-bold text-[#0D151E]/85">
+                    إدارة وتطوير المواهب الفنية والترفيهية وتعهيد الكوادر
+                    الفنية والعازفين ومهندسي الصوت للمناسبات وحفلات الزواج
+                  </p>
 
-        <section id="services" className="space-y-5">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-2xl font-black text-white">
-                الأنشطة الفنية المعتمدة حالياً
-              </h2>
-              <p className="text-xs text-zinc-400">
-                تم استبعاد أي أنشطة أخرى والتركيز على العمل الفني وحفلات الزواج
-              </p>
-            </div>
-            <input
-              type="text"
-              value={queryText}
-              onChange={(e) => setQueryText(e.target.value)}
-              placeholder="ابحث في الأنشطة الفنية..."
-              className="w-full rounded-xl border border-white/15 bg-zinc-900 px-4 py-2 text-xs text-white placeholder-zinc-500 focus:border-amber-400 focus:outline-none sm:w-64"
-            />
-          </div>
+                  <p className="text-sm leading-relaxed text-slate-600">
+                    {LICENSE_INFO.scopeSummary}
+                  </p>
 
-          <div className="flex flex-wrap gap-2">
-            {FILTERS.map((f) => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => setSelectedFilter(f)}
-                className={`rounded-xl px-3.5 py-2 text-xs font-bold ${
-                  selectedFilter === f
-                    ? "bg-amber-400 text-zinc-950"
-                    : "border border-white/10 bg-zinc-900 text-zinc-300 hover:border-white/25"
-                }`}
-              >
-                {f}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            {filteredServices.map((srv) => (
-              <div
-                key={srv.code}
-                className="rounded-2xl border border-white/10 bg-zinc-900/50 p-5"
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 font-mono font-bold text-amber-300">
-                    {srv.code}
-                  </span>
-                  <span className="text-zinc-400">{srv.track}</span>
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("about")}
+                      className="rounded-xl bg-[#0D151E] px-5 py-3 text-xs font-black text-white hover:bg-[#192636]"
+                    >
+                      الاطلاع على بيانات الترخيص
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab("contact")}
+                      className="rounded-xl bg-[#E91E63] px-5 py-3 text-xs font-black text-white hover:opacity-95"
+                    >
+                      اتصل بنا وطلب عرض
+                    </button>
+                    <Link
+                      href="/office"
+                      className="rounded-xl border border-slate-300 bg-slate-50 px-5 py-3 text-xs font-extrabold text-[#0D151E] hover:bg-slate-100"
+                    >
+                      دخول المكتب التفاعلي
+                    </Link>
+                  </div>
                 </div>
-                <h3 className="mt-3 text-base font-extrabold text-white">
-                  {srv.title}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
-                  {srv.desc}
+
+                <div className="rounded-3xl border border-slate-200 bg-[#0D151E] p-6 text-white lg:col-span-5">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                    <span className="text-xs font-bold text-[#E91E63]">
+                      بطاقة الاعتماد والترخيص
+                    </span>
+                    <span className="rounded-md bg-white/10 px-2.5 py-0.5 font-mono text-[11px] text-white">
+                      GEA • {LICENSE_INFO.licenseNumber}
+                    </span>
+                  </div>
+
+                  <dl className="mt-4 space-y-2.5 text-xs">
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-400">الكيان المرخص:</dt>
+                      <dd className="font-bold text-white">
+                        {LICENSE_INFO.entityName}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-400">السجل التجاري:</dt>
+                      <dd className="font-mono font-bold text-white">
+                        {LICENSE_INFO.crNumber}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-400">الرقم الموحد:</dt>
+                      <dd className="font-mono font-bold text-white">
+                        {LICENSE_INFO.unifiedNumber}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between gap-2">
+                      <dt className="text-slate-400">الصلاحية:</dt>
+                      <dd className="font-mono font-bold text-emerald-400">
+                        {LICENSE_INFO.issueDate} - {LICENSE_INFO.expiryDate}
+                      </dd>
+                    </div>
+                    <div className="pt-1">
+                      <dt className="text-slate-400">العنوان:</dt>
+                      <dd className="mt-0.5 font-semibold text-slate-100">
+                        {LICENSE_INFO.address}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+              </div>
+            </section>
+
+            <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="rounded-2xl border border-slate-200 bg-white p-5">
+                <p className="text-xs text-slate-500">قيمة الأعمال المعتمدة</p>
+                <p className="mt-1 font-mono text-xl font-black text-[#0D151E]">
+                  {approvedTotalSar.toLocaleString("ar-SA")} ر.س
                 </p>
               </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="team" className="space-y-5">
-          <div>
-            <h2 className="text-2xl font-black text-white">
-              فريق العمل والأفكار العملية
-            </h2>
-            <p className="text-xs text-zinc-400">
-              أسماء مباشرة بدون ألقاب عائلية، ولكل عضو دور واضح وأفكار ومخرجات عملية
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {TEAM.map((member) => (
-              <div
-                key={member.id}
-                className="flex flex-col justify-between rounded-3xl border border-white/10 bg-zinc-900/50 p-5"
+              <div className="rounded-2xl border border-slate-200 bg-white p-5">
+                <p className="text-xs text-slate-500">رقم الترخيص (GEA)</p>
+                <p className="mt-1 font-mono text-xl font-black text-[#E91E63]">
+                  {LICENSE_INFO.licenseNumber}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleCopy("phone", LICENSE_INFO.phone)}
+                className="rounded-2xl border border-slate-200 bg-white p-5 text-right hover:border-[#E91E63]"
               >
-                <div>
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full border border-amber-400/30 bg-amber-400/10 text-sm font-black text-amber-300">
-                      {member.badge}
-                    </div>
-                    <div>
-                      <h3 className="text-base font-extrabold text-white">
-                        {member.name}
-                      </h3>
-                      <p className="text-xs text-amber-200">{member.role}</p>
-                    </div>
-                  </div>
-                  <p className="mt-3 text-xs text-zinc-400">{member.focus}</p>
-                  <div className="mt-3 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs text-zinc-200">
-                    {member.sampleOutput}
-                  </div>
-                </div>
+                <p className="text-xs text-slate-500">
+                  رقم التواصل ({copiedKey === "phone" ? "تم النسخ" : "نسخ"})
+                </p>
+                <p
+                  dir="ltr"
+                  className="mt-1 font-mono text-base font-black text-[#0D151E]"
+                >
+                  {LICENSE_INFO.phone}
+                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCopy("email", LICENSE_INFO.email)}
+                className="rounded-2xl border border-slate-200 bg-white p-5 text-right hover:border-[#E91E63]"
+              >
+                <p className="text-xs text-slate-500">
+                  البريد الإلكتروني ({copiedKey === "email" ? "تم النسخ" : "نسخ"})
+                </p>
+                <p className="mt-1 truncate font-mono text-sm font-black text-[#0D151E]">
+                  {LICENSE_INFO.email}
+                </p>
+              </button>
+            </section>
+          </>
+        )}
 
-                <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelectedMemberName(member.name);
-                      addRequest(member.quickAsk, member.name);
-                    }}
-                    className="rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-extrabold text-zinc-950 hover:bg-amber-300"
+        {activeTab === "about" && (
+          <section className="space-y-6 rounded-3xl border border-slate-200 bg-white p-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5">
+              <div>
+                <span className="text-xs font-extrabold text-[#E91E63]">
+                  صفحة تعريفية بالمؤسسة والترخيص
+                </span>
+                <h1 className="mt-1 text-2xl font-black text-[#0D151E] sm:text-3xl">
+                  عن {LICENSE_INFO.entityName}
+                </h1>
+              </div>
+              <span className="rounded-xl bg-[#0D151E] px-4 py-2 font-mono text-xs font-bold text-white">
+                ترخيص #{LICENSE_INFO.licenseNumber}
+              </span>
+            </div>
+
+            <p className="text-sm leading-relaxed text-slate-700">
+              {LICENSE_INFO.scopeSummary}
+            </p>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs text-slate-500">الاسم التجاري</p>
+                <p className="mt-1 text-sm font-black text-[#0D151E]">
+                  {LICENSE_INFO.entityName}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs text-slate-500">الجهة المرخصة</p>
+                <p className="mt-1 text-sm font-black text-[#0D151E]">
+                  {LICENSE_INFO.authority}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs text-slate-500">نوع الترخيص</p>
+                <p className="mt-1 text-sm font-black text-[#0D151E]">
+                  {LICENSE_INFO.licenseTitle}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs text-slate-500">رقم السجل التجاري</p>
+                <p className="mt-1 font-mono text-sm font-black text-[#0D151E]">
+                  {LICENSE_INFO.crNumber}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs text-slate-500">الرقم الموحد</p>
+                <p className="mt-1 font-mono text-sm font-black text-[#0D151E]">
+                  {LICENSE_INFO.unifiedNumber}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs text-slate-500">تاريخ الإصدار والانتهاء</p>
+                <p className="mt-1 font-mono text-sm font-black text-[#0D151E]">
+                  {LICENSE_INFO.issueDate} - {LICENSE_INFO.expiryDate}
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs">
+              <span className="font-bold text-[#0D151E]">عنوان النشاط: </span>
+              <span className="text-slate-700">{LICENSE_INFO.address}</span>
+            </div>
+
+            <div className="rounded-2xl border border-[#E91E63]/30 bg-[#E91E63]/5 p-4 text-xs font-bold text-[#0D151E]">
+              {LICENSE_INFO.disclaimer}
+            </div>
+          </section>
+        )}
+
+        {activeTab === "services" && (
+          <section className="space-y-8 rounded-3xl border border-slate-200 bg-white p-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <span className="text-xs font-extrabold text-[#E91E63]">
+                  الأنشطة المرخصة وفريق التنفيذ
+                </span>
+                <h1 className="mt-1 text-2xl font-black text-[#0D151E] sm:text-3xl">
+                  الأنشطة الفنية وفريق العمل
+                </h1>
+              </div>
+
+              <input
+                type="text"
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="ابحث في الأنشطة..."
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2 text-xs text-[#0D151E] focus:border-[#0D151E] focus:outline-none sm:w-64"
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {FILTERS.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => setSelectedFilter(f)}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-bold ${
+                    selectedFilter === f
+                      ? "bg-[#0D151E] text-white"
+                      : "border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-2">
+              {filteredServices.map((srv) => (
+                <div
+                  key={srv.code}
+                  className="rounded-2xl border border-slate-200 bg-slate-50 p-5"
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="rounded-md bg-[#0D151E] px-2.5 py-0.5 font-mono font-bold text-white">
+                      {srv.code}
+                    </span>
+                    <span className="font-semibold text-[#E91E63]">
+                      {srv.track}
+                    </span>
+                  </div>
+                  <h2 className="mt-3 text-base font-black text-[#0D151E]">
+                    {srv.title}
+                  </h2>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                    {srv.description}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-slate-200 pt-6">
+              <h2 className="text-xl font-black text-[#0D151E]">
+                فريق العمل والأفكار العملية
+              </h2>
+              <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {TEAM_MEMBERS.map((member) => (
+                  <div
+                    key={member.id}
+                    className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50 p-5"
                   >
-                    اطلب فكرة منه
-                  </button>
-                  <Link
-                    href="/office"
-                    className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-zinc-200 hover:bg-white/10"
+                    <div>
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#0D151E] text-sm font-black text-white">
+                          {member.badge}
+                        </div>
+                        <div>
+                          <h3 className="text-sm font-black text-[#0D151E]">
+                            {member.name}
+                          </h3>
+                          <p className="text-xs font-semibold text-[#E91E63]">
+                            {member.role}
+                          </p>
+                        </div>
+                      </div>
+                      <p className="mt-3 text-xs text-slate-600">
+                        {member.focus}
+                      </p>
+                      <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-700">
+                        {member.sampleOutput}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between gap-2 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedMember(member.name);
+                          pushOrder(member.quickAsk, member.name);
+                        }}
+                        className="rounded-xl bg-[#0D151E] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#192636]"
+                      >
+                        اطلب فكرة منه
+                      </button>
+                      <Link
+                        href="/office"
+                        className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-[#0D151E] hover:bg-slate-100"
+                      >
+                        في المقر
+                      </Link>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {activeTab === "contact" && (
+          <section className="grid gap-6 rounded-3xl border border-slate-200 bg-white p-8 lg:grid-cols-12">
+            <div className="space-y-4 lg:col-span-5">
+              <span className="text-xs font-extrabold text-[#E91E63]">
+                تواصل مباشر مع المؤسسة
+              </span>
+              <h1 className="text-2xl font-black text-[#0D151E]">اتصل بنا</h1>
+              <p className="text-xs leading-relaxed text-slate-600">
+                للتواصل مع {LICENSE_INFO.entityName} بخصوص تعهيد الكوادر
+                الفنية والعازفين ومهندسي الصوت أو تطوير المواهب الفنية وفق
+                أنظمة الترخيص.
+              </p>
+
+              <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-xs">
+                <div>
+                  <span className="block text-slate-500">العنوان</span>
+                  <span className="font-bold text-[#0D151E]">
+                    {LICENSE_INFO.address}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-slate-500">الجوال</span>
+                  <span
+                    dir="ltr"
+                    className="font-mono font-bold text-[#0D151E]"
                   >
-                    في المقر
-                  </Link>
+                    {LICENSE_INFO.phone}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-slate-500">البريد الإلكتروني</span>
+                  <span className="font-mono font-bold text-[#0D151E]">
+                    {LICENSE_INFO.email}
+                  </span>
+                </div>
+                <div>
+                  <span className="block text-slate-500">
+                    الهيئة العامة للترفيه
+                  </span>
+                  <span className="font-mono font-bold text-[#0D151E]">
+                    {LICENSE_INFO.geaSite} • {LICENSE_INFO.geaHotline}
+                  </span>
                 </div>
               </div>
-            ))}
-          </div>
-        </section>
+            </div>
 
-        <section
-          id="requests"
-          className="rounded-3xl border border-white/10 bg-zinc-900/60 p-6"
-        >
-          <h2 className="text-xl font-black text-white">
-            اطلب فكرة أو خطة أو عرض من الفريق ({LEADER_NAME})
+            <form
+              onSubmit={handleContactSubmit}
+              className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50 p-6 lg:col-span-7"
+            >
+              <h2 className="text-base font-black text-[#0D151E]">
+                نموذج طلب خدمة أو استفسار
+              </h2>
+
+              {contactSent && (
+                <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs font-bold text-emerald-800">
+                  تم استلام طلبك وتسجيله في سجل المتابعة بنجاح.
+                </div>
+              )}
+
+              <div>
+                <label className="block text-xs font-bold text-[#0D151E]">
+                  الاسم الكامل
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={contactForm.fullName}
+                  onChange={(e) =>
+                    setContactForm({ ...contactForm, fullName: e.target.value })
+                  }
+                  placeholder="اكتب اسمك الكامل"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-[#0D151E] focus:border-[#0D151E] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#0D151E]">
+                  رقم الجوال
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={contactForm.phone}
+                  onChange={(e) =>
+                    setContactForm({ ...contactForm, phone: e.target.value })
+                  }
+                  placeholder="05xxxxxxxx"
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-[#0D151E] focus:border-[#0D151E] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#0D151E]">
+                  نوع الطلب
+                </label>
+                <select
+                  value={contactForm.serviceType}
+                  onChange={(e) =>
+                    setContactForm({
+                      ...contactForm,
+                      serviceType: e.target.value,
+                    })
+                  }
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-bold text-[#0D151E] focus:border-[#0D151E] focus:outline-none"
+                >
+                  <option value="تعهيد كوادر فنية وعازفين ومهندسي صوت لحفل زواج">
+                    تعهيد كوادر فنية وعازفين ومهندسي صوت لحفل زواج
+                  </option>
+                  <option value="إدارة وتطوير مواهب فنية">
+                    إدارة وتطوير مواهب فنية
+                  </option>
+                  <option value="استفسار عن التعاقد والترخيص">
+                    استفسار عن التعاقد والترخيص
+                  </option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-[#0D151E]">
+                  تفاصيل إضافية
+                </label>
+                <textarea
+                  rows={3}
+                  value={contactForm.notes}
+                  onChange={(e) =>
+                    setContactForm({ ...contactForm, notes: e.target.value })
+                  }
+                  placeholder="اذكر التاريخ أو المدينة أو تفاصيل الطلب..."
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs text-[#0D151E] focus:border-[#0D151E] focus:outline-none"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="rounded-xl bg-[#E91E63] px-6 py-3 text-xs font-black text-white hover:opacity-95"
+              >
+                إرسال الطلب
+              </button>
+            </form>
+          </section>
+        )}
+
+        <section className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
+          <h2 className="text-xl font-black text-[#0D151E]">
+            سجل الأفكار والطلبات والاعتماد
           </h2>
+          <p className="mt-1 text-xs text-slate-600">
+            اختر عضو الفريق واكتب طلبك لتوليد مخرج عملي واعتماده.
+          </p>
 
           <form
-            onSubmit={handleSubmit}
+            onSubmit={handleOrderSubmit}
             className="mt-4 flex flex-col gap-3 sm:flex-row"
           >
             <select
-              value={selectedMemberName}
-              onChange={(e) => setSelectedMemberName(e.target.value)}
-              className="rounded-xl border border-white/15 bg-black/60 px-4 py-3 text-xs font-bold text-amber-200 focus:border-amber-400 focus:outline-none sm:w-48"
+              value={selectedMember}
+              onChange={(e) => setSelectedMember(e.target.value)}
+              className="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-xs font-bold text-[#0D151E] focus:border-[#0D151E] focus:outline-none sm:w-52"
             >
-              {TEAM.map((m) => (
-                <option key={m.id} value={m.name} className="bg-zinc-950">
+              {TEAM_MEMBERS.map((m) => (
+                <option key={m.id} value={m.name}>
                   {m.name} - {m.role}
                 </option>
               ))}
@@ -489,51 +904,53 @@ export default function HomePage() {
 
             <input
               type="text"
-              value={requestInput}
-              onChange={(e) => setRequestInput(e.target.value)}
-              placeholder="اكتب الفكرة التسويقية أو المهمة المطلوبة..."
-              className="flex-1 rounded-xl border border-white/15 bg-black/60 px-4 py-3 text-xs text-white placeholder-zinc-500 focus:border-amber-400 focus:outline-none"
+              value={requestText}
+              onChange={(e) => setRequestText(e.target.value)}
+              placeholder="اكتب الفكرة أو المهمة المطلوبة..."
+              className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-xs text-[#0D151E] focus:border-[#0D151E] focus:outline-none"
             />
 
             <button
               type="submit"
-              className="rounded-xl bg-amber-400 px-6 py-3 text-xs font-black text-zinc-950 hover:bg-amber-300"
+              className="rounded-xl bg-[#0D151E] px-6 py-3 text-xs font-black text-white hover:bg-[#192636]"
             >
               إرسال
             </button>
           </form>
 
           <div className="mt-5 space-y-3">
-            {records.map((rec) => (
+            {orders.map((ord) => (
               <div
-                key={rec.id}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 p-4 sm:flex-row sm:items-center"
+                key={ord.id}
+                className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="font-bold text-amber-300">
-                      {rec.owner}
+                    <span className="font-black text-[#E91E63]">
+                      {ord.owner}
                     </span>
-                    <span className="text-zinc-500">•</span>
-                    <span className="text-zinc-400">{rec.track}</span>
-                    <span className="text-zinc-500">•</span>
-                    <span className="font-mono text-emerald-400">
-                      {rec.amountSar.toLocaleString("ar-SA")} ر.س
+                    <span className="text-slate-400">•</span>
+                    <span className="text-slate-600">{ord.track}</span>
+                    <span className="text-slate-400">•</span>
+                    <span className="font-mono font-bold text-[#0D151E]">
+                      {ord.valueSar.toLocaleString("ar-SA")} ر.س
                     </span>
                   </div>
-                  <p className="text-sm font-bold text-white">{rec.title}</p>
-                  <p className="text-xs text-zinc-300">{rec.output}</p>
+                  <p className="text-sm font-extrabold text-[#0D151E]">
+                    {ord.title}
+                  </p>
+                  <p className="text-xs text-slate-600">{ord.output}</p>
                 </div>
 
-                {rec.approved ? (
-                  <span className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-300">
+                {ord.approved ? (
+                  <span className="rounded-xl border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-800">
                     معتمد
                   </span>
                 ) : (
                   <button
                     type="button"
-                    onClick={() => handleApprove(rec.id)}
-                    className="rounded-xl bg-emerald-400 px-4 py-2 text-xs font-extrabold text-zinc-950 hover:bg-emerald-300"
+                    onClick={() => handleApprove(ord.id)}
+                    className="rounded-xl bg-[#E91E63] px-4 py-2 text-xs font-black text-white hover:opacity-95"
                   >
                     اعتماد
                   </button>
@@ -544,11 +961,27 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-black/60 py-8 text-center text-xs text-zinc-400">
-        <p className="font-bold text-white">{BRAND_NAME}</p>
-        <p className="mt-1">
-          بإشراف {LEADER_NAME} • {PHONE_NUMBER} • {EMAIL_ADDRESS}
-        </p>
+      <footer className="border-t border-slate-200 bg-[#0D151E] py-10 text-xs text-slate-300">
+        <div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 px-6 sm:flex-row sm:items-center">
+          <div className="space-y-1.5">
+            <BrandLogo lightText />
+            <p className="text-slate-400">{LICENSE_INFO.address}</p>
+            <p className="font-mono text-[11px] text-slate-400">
+              ترخيص: {LICENSE_INFO.licenseNumber} • سجل تجاري:{" "}
+              {LICENSE_INFO.crNumber} • رقم موحد: {LICENSE_INFO.unifiedNumber}
+            </p>
+          </div>
+
+          <div className="space-y-1 text-left sm:text-right">
+            <p dir="ltr" className="font-mono font-bold text-white">
+              {LICENSE_INFO.phone}
+            </p>
+            <p className="font-mono text-[#E91E63]">{LICENSE_INFO.email}</p>
+            <p className="text-[11px] text-slate-400">
+              {LICENSE_INFO.disclaimer}
+            </p>
+          </div>
+        </div>
       </footer>
     </div>
   );
