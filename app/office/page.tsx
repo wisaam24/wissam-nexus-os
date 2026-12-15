@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 
-type Member = {
+type StaffNode = {
   id: string;
   name: string;
   role: string;
@@ -20,7 +20,7 @@ type Member = {
   valueSar: number;
 };
 
-type TaskItem = {
+type OfficeTask = {
   id: string;
   title: string;
   owner: string;
@@ -29,28 +29,28 @@ type TaskItem = {
   approved: boolean;
 };
 
-type FeedMsg = {
+type FeedLog = {
   id: string;
   who: string;
   text: string;
 };
 
-const INITIAL_TEAM: Member[] = [
+const INITIAL_STAFF: StaffNode[] = [
   {
     id: "lena",
     name: "لينا",
-    role: "صانعة أفكار تسويق الحفلات والمواهب",
+    role: "صانعة أفكار تسويق المواهب والحفلات",
     wing: "جناح التسويق والمواهب",
     badge: "ل",
-    badgeClass: "bg-rose-500 text-white border-rose-200",
+    badgeClass: "bg-[#E91E63] text-white border-pink-200",
     deskX: 20,
     deskY: 26,
     x: 44,
     y: 52,
     status: "في اجتماع",
-    bubble: "أفكار تسويق لحفلات الزواج",
+    bubble: "أفكار تسويق وتعهيد",
     output:
-      "فكرة تسويقية: إبراز تعاقد متكامل لأهل الحفل يجمع الفرقة الفنية والعازفين ومهندسي الصوت مع نماذج من تطوير المواهب.",
+      "إبراز وضوح التعاقد وتوفير العازفين ومهندسي الصوت والكوادر الفنية للمناسبات، مع عرض تطوير المواهب.",
     valueSar: 145000,
   },
   {
@@ -59,7 +59,7 @@ const INITIAL_TEAM: Member[] = [
     role: "مسؤول إدارة وتطوير المواهب الفنية",
     wing: "جناح التسويق والمواهب",
     badge: "ع",
-    badgeClass: "bg-emerald-600 text-white border-emerald-200",
+    badgeClass: "bg-[#0D151E] text-white border-slate-300",
     deskX: 20,
     deskY: 74,
     x: 20,
@@ -67,24 +67,24 @@ const INITIAL_TEAM: Member[] = [
     status: "يعمل على مكتبه",
     bubble: "أطور المواهب والبروفات",
     output:
-      "خطة تطوير موهبة: تقييم الأداء، صقل المهارات، إجراء بروفات مشتركة مع العازفين، وتجهيز الموهبة للحفلات.",
+      "تقييم الأداء، صقل المهارات، إجراء بروفات تنسيقية، وتجهيز المواهب للمشاركات وفق الضوابط.",
     valueSar: 160000,
   },
   {
     id: "abdulaziz",
     name: "عبدالعزيز",
-    role: "مسؤول التعاقد مع أهل الحفل",
+    role: "مسؤول التعاقد وتعهيد المواهب",
     wing: "جناح التعاقد والحجوزات",
     badge: "ز",
-    badgeClass: "bg-amber-500 text-stone-950 border-amber-200",
+    badgeClass: "bg-amber-500 text-[#0D151E] border-amber-200",
     deskX: 80,
     deskY: 26,
     x: 56,
     y: 52,
     status: "في اجتماع",
-    bubble: "أجهز عروض أهل الحفل",
+    bubble: "أجهز عروض التعاقد",
     output:
-      "عرض متعهد حفلة زواج يوضح الفرقة الفنية، العازفين، مهندسي الصوت، مدة الحفل، السعر، وآلية تثبيت الموعد.",
+      "توضيح الكوادر الفنية، العازفين، مهندسي الصوت، المدة، المقابل المالي، وآلية تثبيت الموعد.",
     valueSar: 215000,
   },
   {
@@ -93,106 +93,107 @@ const INITIAL_TEAM: Member[] = [
     role: "كبير مهندسي الصوت",
     wing: "غرفة الصوت والمعدات",
     badge: "م",
-    badgeClass: "bg-cyan-600 text-white border-cyan-200",
+    badgeClass: "bg-cyan-700 text-white border-cyan-200",
     deskX: 80,
     deskY: 74,
     x: 80,
     y: 74,
     status: "يعمل على مكتبه",
-    bubble: "أضبط الصوت وموازنة الفرقة",
+    bubble: "أضبط الصوت والموازنة",
     output:
-      "خطة الصوت: توزيع السماعات، موازنة صوت الفنانين مع العازفين، وفحص المعدات قبل بدء حفل الزواج.",
+      "توزيع السماعات، موازنة صوت المؤدين مع العازفين، وفحص المعدات قبل بدء المشاركة.",
     valueSar: 155000,
   },
   {
     id: "khaled",
     name: "خالد",
-    role: "منسق الحفلات وتشغيل الفرقة",
+    role: "منسق التشغيل والمواعيد الفنية",
     wing: "جناح التعاقد والحجوزات",
     badge: "خ",
-    badgeClass: "bg-sky-600 text-white border-sky-200",
+    badgeClass: "bg-sky-700 text-white border-sky-200",
     deskX: 50,
     deskY: 22,
     x: 49,
     y: 45,
     status: "في اجتماع",
-    bubble: "أنسق جدول الحفل والوصول",
+    bubble: "أنسق مواعيد الوصول",
     output:
-      "جدول تشغيل الحفل: وصول مهندسي الصوت والتركيب، وصول العازفين والفنانين، وترتيب الفقرات مع أهل الحفل.",
+      "تنسيق مواعيد وصول مهندسي الصوت والعازفين والفنانين وتسلسل الفقرات الفنية بدقة.",
     valueSar: 150000,
   },
   {
     id: "noura",
     name: "نورة",
-    role: "مسؤولة عقود والتزامات الحفلات",
+    role: "مسؤولة العقود والالتزامات النظامية",
     wing: "جناح التعاقد والحجوزات",
     badge: "ن",
-    badgeClass: "bg-violet-600 text-white border-violet-200",
+    badgeClass: "bg-indigo-700 text-white border-indigo-200",
     deskX: 50,
     deskY: 86,
     x: 50,
     y: 86,
     status: "تراجع ملفاً",
-    bubble: "أدقق بنود العقود والالتزامات",
+    bubble: "أدقق بنود العقود",
     output:
-      "توضيح بنود التعاقد مع أهل الحفل والمواهب لضمان وضوح المواعيد والالتزامات وحماية حقوق الطرفين.",
+      "مراجعة شروط التعاقد وحفظ حقوق المؤسسة والعملاء والمواهب وفق أنظمة الترخيص.",
     valueSar: 135000,
   },
 ];
 
 export default function OfficePage() {
-  const [team, setTeam] = useState<Member[]>(INITIAL_TEAM);
+  const [staff, setStaff] = useState<StaffNode[]>(INITIAL_STAFF);
   const [selectedId, setSelectedId] = useState<string>("lena");
   const [moving, setMoving] = useState<boolean>(true);
-  const [inputText, setInputText] = useState<string>("");
+  const [promptInput, setPromptInput] = useState<string>("");
 
-  const [tasks, setTasks] = useState<TaskItem[]>([
+  const [tasks, setTasks] = useState<OfficeTask[]>([
     {
-      id: "t-1",
-      title: "أفكار تسويقية لحجوزات حفلات الزواج وتطوير المواهب",
+      id: "ot-1",
+      title:
+        "أفكار تسويقية لتوفير الكوادر الفنية والعازفين ومهندسي الصوت وتطوير المواهب",
       owner: "لينا",
       output:
-        "حملة تبرز راحة أهل الحفل بعقد متكامل وتوفير الفرقة الفنية والعازفين ومهندسي الصوت.",
+        "رسائل واضحة تبرز التعاقد المريح وتوفير الكوادر الفنية والعازفين ومهندسي الصوت.",
       valueSar: 95000,
       approved: false,
     },
     {
-      id: "t-2",
-      title: "تجهيز عرض أهل الحفل وموازنة الصوت للفرقة والعازفين",
+      id: "ot-2",
+      title: "تجهيز جدول التشغيل وموازنة الصوت للفرقة والعازفين",
       owner: "محمد",
       output:
-        "فحص المعدات، ضبط التوزيع الصوتي، وتنسيق مواعيد الوصول قبل الحفل.",
+        "فحص المعدات، ضبط التوزيع الصوتي، وتنسيق مواعيد الوصول قبل المشاركة.",
       valueSar: 125000,
       approved: true,
     },
   ]);
 
-  const [messages, setMessages] = useState<FeedMsg[]>([
+  const [logs, setLogs] = useState<FeedLog[]>([
     {
-      id: "m-1",
+      id: "l-1",
       who: "لينا",
-      text: "جهزت أفكار تسويقية تركز على توفير الفرقة الفنية والعازفين ومهندسي الصوت لحفلات الزواج.",
+      text: "جهزت أفكار تسويقية تبرز توفير الكوادر الفنية والعازفين ومهندسي الصوت وتطوير المواهب.",
     },
     {
-      id: "m-2",
+      id: "l-2",
       who: "عبدالعزيز",
-      text: "عروض التعاقد مع أهل الحفل جاهزة لتوضيح الفرقة والوقت والسعر.",
+      text: "عروض التعاقد جاهزة لتوضيح نطاق التعهيد والمواعيد والمقابل المالي.",
     },
     {
-      id: "m-3",
+      id: "l-3",
       who: "محمد",
-      text: "نضبط الصوت ونوازن بين الفنانين والعازفين قبل بدء الحفل.",
+      text: "نضبط التوزيع الصوتي ونوازن بين المؤدين والعازفين قبل بدء المشاركة.",
     },
   ]);
 
-  const activeMember = team.find((m) => m.id === selectedId) || team[0];
-  const totalValue = team.reduce((sum, m) => sum + m.valueSar, 0);
+  const activeMember = staff.find((s) => s.id === selectedId) || staff[0];
+  const totalValue = staff.reduce((sum, s) => sum + s.valueSar, 0);
 
   useEffect(() => {
     if (!moving) return;
 
-    const id = setInterval(() => {
-      setTeam((prev) => {
+    const timer = setInterval(() => {
+      setStaff((prev) => {
         const a = Math.floor(Math.random() * prev.length);
         let b = Math.floor(Math.random() * prev.length);
         if (b === a) b = (a + 1) % prev.length;
@@ -200,11 +201,11 @@ export default function OfficePage() {
         const first = prev[a];
         const second = prev[b];
 
-        setMessages((old) => [
+        setLogs((old) => [
           {
-            id: `msg-${Date.now()}-${a}`,
+            id: `feed-${Date.now()}-${a}`,
             who: first.name,
-            text: `يناقش ${second.name} حول (${first.bubble}) لتنفيذ العمل الفني.`,
+            text: `يناقش ${second.name} حول (${first.bubble}) لتنفيذ المهام الفنية.`,
           },
           ...old.slice(0, 5),
         ]);
@@ -217,7 +218,9 @@ export default function OfficePage() {
               x: goRoom ? 43 + (idx % 3) * 7 : person.deskX,
               y: goRoom ? 49 + (idx % 2) * 8 : person.deskY,
               status: goRoom ? "في اجتماع" : "يعمل على مكتبه",
-              bubble: goRoom ? `يناقش ${second.name} في الاجتماع` : "يعمل على مكتبه",
+              bubble: goRoom
+                ? `يناقش ${second.name} في الاجتماع`
+                : "يعمل على مكتبه",
             };
           }
           return person;
@@ -225,12 +228,12 @@ export default function OfficePage() {
       });
     }, 4200);
 
-    return () => clearInterval(id);
+    return () => clearInterval(timer);
   }, [moving]);
 
-  const startMeeting = () => {
+  const callMeeting = () => {
     setMoving(false);
-    setTeam((prev) =>
+    setStaff((prev) =>
       prev.map((person, idx) => ({
         ...person,
         x: 42 + (idx % 3) * 8,
@@ -239,18 +242,18 @@ export default function OfficePage() {
         bubble: "في غرفة الاجتماعات",
       }))
     );
-    setMessages((old) => [
+    setLogs((old) => [
       {
         id: `meet-${Date.now()}`,
-        who: "وسام النغم",
-        text: "اجتماع الفريق لمتابعة حفلات الزواج وتطوير المواهب الفنية.",
+        who: "الإدارة",
+        text: "اجتماع الفريق لمتابعة تطوير المواهب وتعهيد الكوادر والعازفين وهندسة الصوت.",
       },
       ...old.slice(0, 5),
     ]);
   };
 
   const backToDesks = () => {
-    setTeam((prev) =>
+    setStaff((prev) =>
       prev.map((person) => ({
         ...person,
         x: person.deskX,
@@ -264,12 +267,12 @@ export default function OfficePage() {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const text = inputText.trim();
+    const text = promptInput.trim();
     if (!text) return;
 
     const reply = `مخرج عملي من ${activeMember.name} بخصوص (${text}): تجهيز خطوات واضحة ضمن ${activeMember.wing} وجاهزة للاعتماد.`;
 
-    setTeam((prev) =>
+    setStaff((prev) =>
       prev.map((person) =>
         person.id === activeMember.id
           ? {
@@ -297,13 +300,13 @@ export default function OfficePage() {
       ...prev,
     ]);
 
-    setMessages((prev) => [
-      { id: `u-${Date.now()}`, who: "وسام النغم", text },
+    setLogs((prev) => [
+      { id: `u-${Date.now()}`, who: "الإدارة", text },
       { id: `r-${Date.now() + 1}`, who: activeMember.name, text: reply },
       ...prev.slice(0, 4),
     ]);
 
-    setInputText("");
+    setPromptInput("");
   };
 
   const handleApprove = (id: string) => {
@@ -318,19 +321,19 @@ export default function OfficePage() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div>
             <h1 className="text-lg font-black text-amber-100">
-              وسام النغم القابضة — المكتب الرئيسي للأنشطة الفنية وحفلات الزواج
+              مؤسسة وسام النغم القابضة — المكتب الرئيسي
             </h1>
             <p className="text-xs text-stone-400">
-              بإشراف وسام النغم • إدارة وتطوير المواهب، التعاقد مع أهل الحفل،
-              والفرقة وهندسة الصوت
+              ترخيص رقم 2411210206 • إدارة وتطوير المواهب وتعهيد الكوادر
+              والعازفين ومهندسي الصوت
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={startMeeting}
-              className="rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-black text-stone-950 hover:bg-amber-400"
+              onClick={callMeeting}
+              className="rounded-xl bg-[#E91E63] px-3.5 py-2 text-xs font-black text-white hover:opacity-95"
             >
               اجتماع غرفة الاجتماعات
             </button>
@@ -369,7 +372,7 @@ export default function OfficePage() {
           <div className="rounded-2xl border border-amber-900/40 bg-[#1f1915] p-4">
             <p className="text-xs text-stone-400">طاقم المكتب</p>
             <p className="mt-1 text-xl font-extrabold text-amber-200">
-              {team.length} أعضاء
+              {staff.length} أعضاء
             </p>
           </div>
           <div className="rounded-2xl border border-amber-900/40 bg-[#1f1915] p-4">
@@ -402,11 +405,11 @@ export default function OfficePage() {
                 غرفة الصوت والمعدات
               </div>
 
-              <div className="pointer-events-none absolute bottom-4 right-4 rounded-xl border border-violet-800/40 bg-[#1c1624]/90 px-3 py-1.5 text-[11px] font-bold text-violet-200">
+              <div className="pointer-events-none absolute bottom-4 right-4 rounded-xl border border-indigo-800/40 bg-[#181a29]/90 px-3 py-1.5 text-[11px] font-bold text-indigo-200">
                 ملفات العقود والالتزامات
               </div>
 
-              {team.map((person) => (
+              {staff.map((person) => (
                 <div
                   key={`desk-${person.id}`}
                   style={{ left: `${person.deskX}%`, top: `${person.deskY + 5}%` }}
@@ -418,17 +421,17 @@ export default function OfficePage() {
 
               <div
                 style={{ left: "50%", top: "53%" }}
-                className="pointer-events-none absolute flex h-28 w-64 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-3xl border-2 border-amber-400/50 bg-gradient-to-b from-[#5c3a21] to-[#3d2514] shadow-xl"
+                className="pointer-events-none absolute flex h-28 w-64 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-3xl border-2 border-[#E91E63]/60 bg-gradient-to-b from-[#5c3a21] to-[#3d2514] shadow-xl"
               >
                 <span className="text-xs font-black text-amber-200">
                   طاولة غرفة الاجتماعات
                 </span>
                 <span className="mt-0.5 text-[10px] text-amber-100/75">
-                  تنسيق حفلات الزواج والمواهب
+                  تنسيق المواهب والعازفين والصوت
                 </span>
               </div>
 
-              {team.map((person) => {
+              {staff.map((person) => {
                 const selected = person.id === activeMember.id;
                 return (
                   <button
@@ -444,7 +447,7 @@ export default function OfficePage() {
                     <div
                       className={`mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 text-sm font-black shadow-lg transition-transform group-hover:scale-110 ${
                         person.badgeClass
-                      } ${selected ? "scale-110 ring-4 ring-amber-300/70" : ""}`}
+                      } ${selected ? "scale-110 ring-4 ring-pink-400/70" : ""}`}
                     >
                       {person.badge}
                     </div>
@@ -465,7 +468,7 @@ export default function OfficePage() {
               </div>
 
               <div className="mt-3 space-y-2">
-                {messages.map((msg) => (
+                {logs.map((msg) => (
                   <div
                     key={msg.id}
                     className="rounded-2xl border border-stone-800 bg-[#15110e] p-3 text-xs"
@@ -488,7 +491,7 @@ export default function OfficePage() {
                   {activeMember.status}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-amber-300">
+              <p className="text-xs font-semibold text-[#E91E63]">
                 {activeMember.role}
               </p>
               <p className="text-xs text-stone-400">
@@ -508,14 +511,14 @@ export default function OfficePage() {
               </label>
               <input
                 type="text"
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                placeholder="مثال: أفكار تسويقية لحجوزات الزواج..."
-                className="w-full rounded-xl border border-stone-700 bg-[#15110e] px-3 py-2.5 text-xs text-white placeholder-stone-500 focus:border-amber-400 focus:outline-none"
+                value={promptInput}
+                onChange={(e) => setPromptInput(e.target.value)}
+                placeholder="مثال: أفكار تسويقية لتوفير العازفين ومهندسي الصوت..."
+                className="w-full rounded-xl border border-stone-700 bg-[#15110e] px-3 py-2.5 text-xs text-white placeholder-stone-500 focus:border-[#E91E63] focus:outline-none"
               />
               <button
                 type="submit"
-                className="w-full rounded-xl bg-amber-500 py-2.5 text-xs font-black text-stone-950 hover:bg-amber-400"
+                className="w-full rounded-xl bg-[#E91E63] py-2.5 text-xs font-black text-white hover:opacity-95"
               >
                 إرسال الطلب إلى {activeMember.name}
               </button>
@@ -535,7 +538,7 @@ export default function OfficePage() {
               >
                 <div>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-bold text-amber-300">
+                    <span className="font-bold text-[#E91E63]">
                       {task.owner}
                     </span>
                     <span className="font-mono text-emerald-400">
@@ -557,7 +560,7 @@ export default function OfficePage() {
                     <button
                       type="button"
                       onClick={() => handleApprove(task.id)}
-                      className="rounded-lg bg-emerald-500 px-3 py-1 text-xs font-extrabold text-stone-950 hover:bg-emerald-400"
+                      className="rounded-lg bg-[#E91E63] px-3 py-1 text-xs font-extrabold text-white hover:opacity-95"
                     >
                       اعتماد
                     </button>
