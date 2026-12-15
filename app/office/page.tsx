@@ -47,10 +47,10 @@ const initialTeam: TeamMember[] = [
   {
     id: "khaled",
     name: "خالد",
-    role: "مدير العمليات والمشاريع",
-    department: "الإدارة والعمليات",
-    focus: "تحويل التوجيهات إلى خطوات وجداول تنفيذ واضحة",
-    deliverableType: "خطة عمل وتشغيل",
+    role: "منسق الحفلات والعمليات",
+    department: "تشغيل الحفلات والتعاقد",
+    focus: "تنسيق حجوزات حفلات الزواج ومواعيد البروفات والوصول للموقع",
+    deliverableType: "جدول تشغيل حفل ومواعيد",
     badge: "خ",
     badgeClass: "bg-sky-400 text-zinc-950 border-sky-200",
     state: "في اجتماع",
@@ -58,19 +58,19 @@ const initialTeam: TeamMember[] = [
     deskY: 22,
     x: 45,
     y: 48,
-    activeTask: "ترتيب أولويات التنفيذ بين التسويق والتقنية والمبيعات",
-    bubble: "نحدد أولويات التنفيذ",
+    activeTask: "ترتيب جدول وصول الفرقة ومهندسي الصوت قبل موعد الزواج",
+    bubble: "نضبط جدول الحفل والمواعيد",
     latestOutput:
-      "تقسيم الإطلاق إلى 3 مراحل: تجهيز العرض، إطلاق الحملة التسويقية، ثم المتابعة والبيع.",
+      "تثبيت جدول واضح للحفل: وصول مهندسي الصوت أولاً، اختبار الأجهزة، ثم بدء فقرات الفنانين والعازفين في الوقت المحدد.",
     dealValueSar: 185000,
   },
   {
     id: "noura",
     name: "نورة",
-    role: "مستشارة النمو والخطط",
-    department: "الإدارة والعمليات",
-    focus: "تحديد الشرائح المستهدفة ونماذج الاشتراك والعقود",
-    deliverableType: "خطة نمو وعروض",
+    role: "مسؤولة عقود أهل الحفل",
+    department: "تشغيل الحفلات والتعاقد",
+    focus: "صياغة بنود التعاقد مع أهل الحفل وتوضيح التزامات التعهيد",
+    deliverableType: "مسودة عقد حفل وتفاصيل",
     badge: "ن",
     badgeClass: "bg-indigo-400 text-zinc-950 border-indigo-200",
     state: "يناقش فكرة",
@@ -78,238 +78,18 @@ const initialTeam: TeamMember[] = [
     deskY: 22,
     x: 54,
     y: 48,
-    activeTask: "بناء باقات خدمات شهرية وسنوية لعملاء الشركات",
-    bubble: "فكرة باقة اشتراك سنوية",
+    activeTask: "تجهيز بنود عقد متعهد حفلة زواج واضحة لأهل الحفل",
+    bubble: "أرتب بنود عقد الحفل",
     latestOutput:
-      "طرح باقة تأسيسية للشركات تشمل التجهيز والدعم الفني، تليها باقة تشغيل شهرية ثابتة.",
+      "تضمين العقد بوضوح: عدد الفنانين والعازفين، مدة الإحياء، تجهيز الصوت، آلية التأكيد، والالتزامات المتبادلة مع أهل الحفل.",
     dealValueSar: 140000,
-  },
-  {
-    id: "abdullah",
-    name: "عبدالله",
-    role: "مطور حلول وأتمتة الذكاء الاصطناعي",
-    department: "التقنية والذكاء الاصطناعي",
-    focus: "بناء أدوات ووكلاء ذكاء اصطناعي تخدم العملاء وتسرّع العمل",
-    deliverableType: "تصور حل ذكي وأتمتة",
-    badge: "ع",
-    badgeClass: "bg-emerald-400 text-zinc-950 border-emerald-200",
-    state: "يعمل على مهمة",
-    deskX: 16,
-    deskY: 42,
-    x: 16,
-    y: 42,
-    activeTask: "تجهيز مساعد ذكي يرد على استفسارات العملاء ويجمع بيانات الطلب",
-    bubble: "أجهز تدفق الأتمتة للعملاء",
-    latestOutput:
-      "ربط نموذج استقبال طلبات العملاء بأتمتة تلخيص المتطلبات وإرسالها لفريق المبيعات فوراً.",
-    dealValueSar: 210000,
-  },
-  {
-    id: "turki",
-    name: "تركي",
-    role: "مهندس أنظمة وتطبيقات",
-    department: "التقنية والذكاء الاصطناعي",
-    focus: "بناء المواقع والأنظمة وربط الخدمات البرمجية",
-    deliverableType: "مواصفات تنفيذ وبناء",
-    badge: "ت",
-    badgeClass: "bg-teal-400 text-zinc-950 border-teal-200",
-    state: "يعمل على مهمة",
-    deskX: 16,
-    deskY: 62,
-    x: 16,
-    y: 62,
-    activeTask: "هيكلة صفحات الخدمة ونماذج استقبال العملاء بدون تعقيد",
-    bubble: "أضبط مسارات الصفحات والربط",
-    latestOutput:
-      "جعل صفحة الهبوط تركز على عرض الخدمة بوضوح وزر تواصل أو طلب عرض سعر مباشر.",
-    dealValueSar: 165000,
-  },
-  {
-    id: "reem",
-    name: "ريم",
-    role: "محللة بيانات وسوق",
-    department: "التقنية والذكاء الاصطناعي",
-    focus: "قراءة سلوك العملاء وتحديد أكثر الخدمات طلباً",
-    deliverableType: "تحليل سوق ومؤشرات",
-    badge: "ر",
-    badgeClass: "bg-cyan-400 text-zinc-950 border-cyan-200",
-    state: "يراجع ملفاً",
-    deskX: 16,
-    deskY: 82,
-    x: 16,
-    y: 82,
-    activeTask: "مقارنة الطلب بين خدمات التقنية، الشبكات، والتوريد التجاري",
-    bubble: "أراجع أرقام الطلب والفرص",
-    latestOutput:
-      "التركيز في الإعلانات على حل مشكلة واضحة (مثل تعطّل الشبكات أو أتمتة المبيعات) يعطي نتائج أعلى.",
-    dealValueSar: 125000,
-  },
-  {
-    id: "fahad",
-    name: "فهد",
-    role: "مختص حوكمة وأمن معلومات",
-    department: "الأمن السيبراني",
-    focus: "حماية بيانات العملاء وضبط الصلاحيات والنسخ الاحتياطي",
-    deliverableType: "قائمة فحص أمني وحماية",
-    badge: "ف",
-    badgeClass: "bg-amber-400 text-zinc-950 border-amber-200",
-    state: "يراجع ملفاً",
-    deskX: 35,
-    deskY: 78,
-    x: 35,
-    y: 78,
-    activeTask: "مراجعة أمان النماذج والبيانات قبل نشر أي خدمة جديدة",
-    bubble: "أفحص أمان البيانات والصلاحيات",
-    latestOutput:
-      "تحديد الحد الأدنى من البيانات المطلوبة في نماذج التواصل وتفعيل النسخ الاحتياطي الدوري.",
-    dealValueSar: 130000,
-  },
-  {
-    id: "sara",
-    name: "سارة",
-    role: "مختصة فحص الثغرات والحماية",
-    department: "الأمن السيبراني",
-    focus: "اختبار الجاهزية وسد الثغرات قبل التسليم للعملاء",
-    deliverableType: "تقرير فحص ومعالجة",
-    badge: "س",
-    badgeClass: "bg-orange-400 text-zinc-950 border-orange-200",
-    state: "يعمل على مهمة",
-    deskX: 46,
-    deskY: 84,
-    x: 46,
-    y: 84,
-    activeTask: "فحص نقاط الدخول والتأكد من عدم تسرب مفاتيح أو إعدادات",
-    bubble: "أختبر الجاهزية والثغرات",
-    latestOutput:
-      "التحقق من صلاحيات الوصول وعزل إعدادات البيئة التشغيلية قبل إطلاق أي حملة أو منتج.",
-    dealValueSar: 95000,
-  },
-  {
-    id: "mohammed",
-    name: "محمد",
-    role: "مهندس شبكات وتمديدات",
-    department: "الشبكات والبنية التحتية",
-    focus: "تجهيز الشبكات والاتصالات والبنية الميدانية للمواقع",
-    deliverableType: "مخطط شبكة وتنفيذ ميداني",
-    badge: "م",
-    badgeClass: "bg-lime-400 text-zinc-950 border-lime-200",
-    state: "يعمل على مهمة",
-    deskX: 60,
-    deskY: 84,
-    x: 60,
-    y: 84,
-    activeTask: "تجهيز عرض فني لتمديد الشبكات والاتصالات للمكاتب والمنشآت",
-    bubble: "أجهز مخطط الشبكة والتمديد",
-    latestOutput:
-      "تقديم عرض واضح يشمل الكابلات، نقاط التوزيع، واختبار السرعة والاستقرار بعد التركيب.",
-    dealValueSar: 155000,
-  },
-  {
-    id: "faisal",
-    name: "فيصل",
-    role: "مختص خوادم واستضافة سحابية",
-    department: "الشبكات والبنية التحتية",
-    focus: "تشغيل المواقع والأنظمة السحابية واستقرارها",
-    deliverableType: "إعداد استضافة واستمرارية",
-    badge: "ص",
-    badgeClass: "bg-emerald-300 text-zinc-950 border-emerald-100",
-    state: "يناقش فكرة",
-    deskX: 72,
-    deskY: 80,
-    x: 72,
-    y: 80,
-    activeTask: "ضبط سرعة الاستجابة والاستضافة للحملات التسويقية",
-    bubble: "أضمن جاهزية الاستضافة للضغط",
-    latestOutput:
-      "تجهيز بيئة استضافة مستقرة مع مراقبة الأداء حتى لا يتأثر الموقع وقت الحملات.",
-    dealValueSar: 120000,
-  },
-  {
-    id: "abdulaziz",
-    name: "عبدالعزيز",
-    role: "مسؤول مبيعات وعروض تجارية",
-    department: "التجارة والمبيعات",
-    focus: "تحويل الاستفسارات إلى عروض أسعار وصفقات فعلية",
-    deliverableType: "عرض سعر وخطاب متابعة",
-    badge: "ز",
-    badgeClass: "bg-green-400 text-zinc-950 border-green-200",
-    state: "يعمل على مهمة",
-    deskX: 85,
-    deskY: 64,
-    x: 85,
-    y: 64,
-    activeTask: "صياغة عرض تجاري لتوريد الأجهزة والأنظمة للعملاء الجدد",
-    bubble: "أجهز عرض السعر للعميل",
-    latestOutput:
-      "إعداد عرض سعر منظم يوضح السعر، مدة التسليم، والضمان، مع رسالة متابعة خلال 24 ساعة.",
-    dealValueSar: 290000,
-  },
-  {
-    id: "muneera",
-    name: "منيرة",
-    role: "مسؤولة شراكات وعملاء",
-    department: "التجارة والمبيعات",
-    focus: "التواصل مع العملاء والشركاء وبناء علاقات مستمرة",
-    deliverableType: "قائمة عملاء ورسائل تواصل",
-    badge: "و",
-    badgeClass: "bg-fuchsia-400 text-zinc-950 border-fuchsia-200",
-    state: "في اجتماع",
-    deskX: 85,
-    deskY: 44,
-    x: 56,
-    y: 54,
-    activeTask: "تجهيز رسالة تعريفية مختصرة للتواصل مع الجهات والشركات",
-    bubble: "أرتب خطة التواصل مع العملاء",
-    latestOutput:
-      "رسالة تعريفية مباشرة توضح كيف نساعد العميل خلال دقائق من القراءة وتنتهي بدعوة لاجتماع قصير.",
-    dealValueSar: 195000,
-  },
-  {
-    id: "sultan",
-    name: "سلطان",
-    role: "فني صيانة ودعم أجهزة",
-    department: "الصيانة والدعم الفني",
-    focus: "صيانة الحواسيب والطابعات والهواتف وتقديم حلول سريعة",
-    deliverableType: "خطوات تشخيص وصيانة",
-    badge: "ط",
-    badgeClass: "bg-yellow-400 text-zinc-950 border-yellow-200",
-    state: "يعمل على مهمة",
-    deskX: 85,
-    deskY: 26,
-    x: 85,
-    y: 26,
-    activeTask: "تجهيز قائمة فحص وصيانة دورية للأجهزة المكتبية",
-    bubble: "أجهز قائمة فحص الأجهزة",
-    latestOutput:
-      "فحص الحرارة والتخزين والتعريفات والطباعة بشكل دوري يقلل الأعطال المفاجئة في المكاتب.",
-    dealValueSar: 110000,
-  },
-  {
-    id: "nawaf",
-    name: "نواف",
-    role: "مسؤول خدمة العملاء والبلاغات",
-    department: "الصيانة والدعم الفني",
-    focus: "متابعة طلبات العملاء وبلاغات الدعم حتى الإغلاق",
-    deliverableType: "نموذج متابعة وخدمة عملاء",
-    badge: "ق",
-    badgeClass: "bg-rose-400 text-zinc-950 border-rose-200",
-    state: "يراجع ملفاً",
-    deskX: 74,
-    deskY: 14,
-    x: 74,
-    y: 14,
-    activeTask: "تنظيم استقبال البلاغات وتحديد أوقات الرد لكل نوع طلب",
-    bubble: "أنظم متابعة طلبات العملاء",
-    latestOutput:
-      "تصنيف الطلبات إلى عاجل وعادي مع تحديث العميل بحالة طلبه حتى إتمامه وتقييم التجربة.",
-    dealValueSar: 85000,
   },
   {
     id: "lena",
     name: "لينا",
-    role: "صانعة أفكار وحملات تسويقية",
-    department: "التسويق والإبداع",
-    focus: "توليد أفكار تسويقية، زوايا إعلانية، ونصوص حملات",
+    role: "صانعة أفكار تسويق الحفلات",
+    department: "التسويق والمواهب",
+    focus: "توليد أفكار تسويقية لجذب أهل الحفل وإبراز المواهب الفنية",
     deliverableType: "أفكار تسويقية ونصوص إعلانية",
     badge: "ل",
     badgeClass: "bg-pink-400 text-zinc-950 border-pink-200",
@@ -318,19 +98,19 @@ const initialTeam: TeamMember[] = [
     deskY: 14,
     x: 42,
     y: 54,
-    activeTask: "توليد 3 أفكار حملات تسويقية لخدمات وسام النغم القابضة",
-    bubble: "عندي أفكار حملات تسويقية جديدة",
+    activeTask: "توليد أفكار تسويقية لحجوزات حفلات الزواج وتطوير المواهب",
+    bubble: "عندي أفكار تسويق للحفلات",
     latestOutput:
-      "فكرة 1: سلسلة منشورات 'قبل وبعد' لحل مشاكل الشبكات والصيانة. فكرة 2: عرض إطلاق حلول ذكاء اصطناعي للشركات. فكرة 3: فيديو قصير يوضح سرعة التنفيذ.",
+      "3 أفكار: 1) إبراز انسجام الفرقة وتوازن الصوت في الزواج. 2) ملف تعريفي مختصر للمواهب الفنية الجديدة. 3) عرض باقة متكاملة تريح أهل الحفل من التنسيق.",
     dealValueSar: 145000,
   },
   {
     id: "rakan",
     name: "راكان",
-    role: "منتج محتوى مرئي وموشن",
-    department: "التسويق والإبداع",
-    focus: "تحويل الأفكار التسويقية إلى سيناريوهات فيديو ومحتوى بصري",
-    deliverableType: "سيناريو فيديو ومحتوى بصري",
+    role: "منتج مقاطع ومحتوى الحفلات",
+    department: "التسويق والمواهب",
+    focus: "إعداد سيناريوهات مقاطع تعريفية للفرقة والمواهب والأعمال الفنية",
+    deliverableType: "سيناريو مقطع تعريفي",
     badge: "ك",
     badgeClass: "bg-violet-400 text-zinc-950 border-violet-200",
     state: "يعمل على مهمة",
@@ -338,23 +118,243 @@ const initialTeam: TeamMember[] = [
     deskY: 22,
     x: 12,
     y: 22,
-    activeTask: "كتابة سيناريو مقطع تعريفي قصير (30 ثانية) للحملة التسويقية",
-    bubble: "أكتب سيناريو المقطع الترويجي",
+    activeTask: "كتابة سيناريو مقطع تعريفي قصير للفرقة الفنية والمواهب",
+    bubble: "أكتب سيناريو المقطع الفني",
     latestOutput:
-      "افتتاحية جذابة خلال أول 3 ثوانٍ تعرض المشكلة، ثم الحل العملي، وتنتهي بدعوة واضحة للتواصل.",
+      "مقطع قصير يبدأ بلقطات الأداء والعزف وضبط الصوت، ثم تعريف سريع بالمواهب الفنية وطريقة حجز الفرقة لحفلات الزواج.",
     dealValueSar: 105000,
+  },
+  {
+    id: "abdullah",
+    name: "عبدالله",
+    role: "مسؤول تطوير المواهب الفنية",
+    department: "التسويق والمواهب",
+    focus: "اكتشاف المواهب وصقل أدائها وتجهيزها للمشاركات والحفلات",
+    deliverableType: "خطة تطوير وتدريب موهبة",
+    badge: "ع",
+    badgeClass: "bg-emerald-400 text-zinc-950 border-emerald-200",
+    state: "يعمل على مهمة",
+    deskX: 16,
+    deskY: 42,
+    x: 16,
+    y: 42,
+    activeTask: "تقييم أداء المواهب الفنية وتحديد جلسات التدريب والبروفات",
+    bubble: "أجهز خطة تطوير المواهب",
+    latestOutput:
+      "تقسيم تطوير الموهبة إلى: تقييم الأداء، بروفات مشتركة مع العازفين، وتهيئتها للظهور أمام الجمهور بثقة.",
+    dealValueSar: 210000,
+  },
+  {
+    id: "turki",
+    name: "تركي",
+    role: "منسق العازفين والبرنامج الفني",
+    department: "الفرقة والصوت",
+    focus: "تنظيم توزيع العازفين وتسلسل الفقرات الفنية في حفلات الزواج",
+    deliverableType: "توزيع الفرقة وتسلسل الفقرات",
+    badge: "ت",
+    badgeClass: "bg-teal-400 text-zinc-950 border-teal-200",
+    state: "يعمل على مهمة",
+    deskX: 16,
+    deskY: 62,
+    x: 16,
+    y: 62,
+    activeTask: "تنسيق توزيع العازفين والفقرات بما يناسب أجواء حفلة الزواج",
+    bubble: "أنسق العازفين والفقرات",
+    latestOutput:
+      "تجهيز قائمة توزيع العازفين وترتيب الفقرات حسب طلب أهل الحفل مع الحفاظ على سلاسة الانتقال بين الوصلات.",
+    dealValueSar: 165000,
+  },
+  {
+    id: "reem",
+    name: "ريم",
+    role: "محللة حجوزات ومواسم الحفلات",
+    department: "التسويق والمواهب",
+    focus: "متابعة طلبات الزواج وتحديد أكثر المواسم والباقات طلباً",
+    deliverableType: "تقرير حجوزات ومواسم",
+    badge: "ر",
+    badgeClass: "bg-cyan-400 text-zinc-950 border-cyan-200",
+    state: "يراجع ملفاً",
+    deskX: 16,
+    deskY: 82,
+    x: 16,
+    y: 82,
+    activeTask: "مراجعة مواسم الحفلات ونسب الاستفسارات لتوجيه التسويق",
+    bubble: "أراجع مواسم الحجوزات",
+    latestOutput:
+      "التركيز المبكر قبل مواسم الزواج وتوضيح تفاصيل الفرقة ومهندسي الصوت يرفع سرعة إتمام الحجز.",
+    dealValueSar: 125000,
+  },
+  {
+    id: "fahad",
+    name: "فهد",
+    role: "مشرف حقوق والتزامات العقود",
+    department: "تشغيل الحفلات والتعاقد",
+    focus: "مراجعة وضوح الشروط والالتزامات وحماية حقوق الطرفين",
+    deliverableType: "مراجعة شروط والتزامات",
+    badge: "ف",
+    badgeClass: "bg-amber-400 text-zinc-950 border-amber-200",
+    state: "يراجع ملفاً",
+    deskX: 35,
+    deskY: 78,
+    x: 35,
+    y: 78,
+    activeTask: "مراجعة بنود الالتزام في عقود المواهب وعقود حفلات الزواج",
+    bubble: "أدقق شروط العقود والالتزامات",
+    latestOutput:
+      "التأكد من وضوح المواعيد، مسؤوليات التجهيز، وآليات التعديل أو الإلغاء لتجنب أي خلاف مع أهل الحفل أو المواهب.",
+    dealValueSar: 130000,
+  },
+  {
+    id: "sara",
+    name: "سارة",
+    role: "مسؤولة جاهزية الموقع والصوت",
+    department: "الفرقة والصوت",
+    focus: "التأكد من سلامة التوصيلات وتفادي أي أعطال صوتية أثناء الحفل",
+    deliverableType: "قائمة فحص قبل الحفل",
+    badge: "س",
+    badgeClass: "bg-orange-400 text-zinc-950 border-orange-200",
+    state: "يعمل على مهمة",
+    deskX: 46,
+    deskY: 84,
+    x: 46,
+    y: 84,
+    activeTask: "إعداد قائمة فحص بديلة للميكروفونات والكيابل قبل بدء الحفل",
+    bubble: "أفحص الجاهزية والبدائل",
+    latestOutput:
+      "توفير قطع بديلة أساسية وفحص التوصيلات قبل حضور الضيوف لضمان استمرار الصوت بدون توقف.",
+    dealValueSar: 95000,
+  },
+  {
+    id: "mohammed",
+    name: "محمد",
+    role: "كبير مهندسي الصوت",
+    department: "الفرقة والصوت",
+    focus: "هندسة الصوت وتوزيع السماعات وموازنة صوت الفنانين والعازفين",
+    deliverableType: "مخطط توزيع صوت وموازنة",
+    badge: "م",
+    badgeClass: "bg-lime-400 text-zinc-950 border-lime-200",
+    state: "يعمل على مهمة",
+    deskX: 60,
+    deskY: 84,
+    x: 60,
+    y: 84,
+    activeTask: "ضبط توزيع الصوت ومستويات الفنانين والعازفين لقاعة الزواج",
+    bubble: "أضبط موازنة الصوت والقاعة",
+    latestOutput:
+      "توزيع السماعات بما يتناسب مع مساحة قاعة الزواج وموازنة صوت الفنانين مع الآلات الموسيقية بوضوح ونقاء.",
+    dealValueSar: 155000,
+  },
+  {
+    id: "faisal",
+    name: "فيصل",
+    role: "مهندس صوت ومعدات ميدانية",
+    department: "الفرقة والصوت",
+    focus: "تشغيل المكسرات والميكروفونات ومراقبة الصوت طوال الحفل",
+    deliverableType: "إعداد أجهزة الصوت والمراقبة",
+    badge: "ص",
+    badgeClass: "bg-emerald-300 text-zinc-950 border-emerald-100",
+    state: "يناقش فكرة",
+    deskX: 72,
+    deskY: 80,
+    x: 72,
+    y: 80,
+    activeTask: "تجهيز قنوات الصوت للفنانين والعازفين ومتابعة الأداء المباشر",
+    bubble: "أتابع قنوات الصوت والمكسرات",
+    latestOutput:
+      "تخصيص قنوات مستقلة لكل عازف وفنان مع مراقبة مستمرة طوال الحفل لتفادي التشويش أو التداخل.",
+    dealValueSar: 120000,
+  },
+  {
+    id: "abdulaziz",
+    name: "عبدالعزيز",
+    role: "مسؤول عروض وحجوزات الزواج",
+    department: "تشغيل الحفلات والتعاقد",
+    focus: "إعداد عروض التعاقد لأهل الحفل وإتمام الحجوزات",
+    deliverableType: "عرض متعهد حفلة زواج",
+    badge: "ز",
+    badgeClass: "bg-green-400 text-zinc-950 border-green-200",
+    state: "يعمل على مهمة",
+    deskX: 85,
+    deskY: 64,
+    x: 85,
+    y: 64,
+    activeTask: "تجهيز عرض متكامل يشمل الفرقة الفنية ومهندسي الصوت لأهل الحفل",
+    bubble: "أجهز عرض الحجز لأهل الحفل",
+    latestOutput:
+      "عرض واضح يوضح باقة الفرقة (فنانون + عازفون + مهندسو صوت)، المدة، السعر، وآلية تثبيت الموعد.",
+    dealValueSar: 290000,
+  },
+  {
+    id: "muneera",
+    name: "منيرة",
+    role: "مسؤولة تواصل أهل الحفل والمواهب",
+    department: "تشغيل الحفلات والتعاقد",
+    focus: "التواصل مع أهل الحفل لفهم طلباتهم والتنسيق مع المواهب",
+    deliverableType: "ملف متطلبات أهل الحفل",
+    badge: "و",
+    badgeClass: "bg-fuchsia-400 text-zinc-950 border-fuchsia-200",
+    state: "في اجتماع",
+    deskX: 85,
+    deskY: 44,
+    x: 56,
+    y: 54,
+    activeTask: "جمع تفاصيل ذوق أهل الحفل ونوع الفقرات المطلوبة قبل التعاقد",
+    bubble: "أنسق طلبات أهل الحفل",
+    latestOutput:
+      "تدوين رغبات أهل الحفل بدقة (نوع الفقرات، التوقيت، طبيعة المكان) لإرسالها للفنانين والعازفين ومهندسي الصوت.",
+    dealValueSar: 195000,
+  },
+  {
+    id: "sultan",
+    name: "سلطان",
+    role: "فني صيانة أجهزة الصوت والمعدات",
+    department: "الفرقة والصوت",
+    focus: "صيانة وفحص السماعات والميكروفونات والكابلات قبل وبعد الحفلات",
+    deliverableType: "تقرير صيانة أجهزة الصوت",
+    badge: "ط",
+    badgeClass: "bg-yellow-400 text-zinc-950 border-yellow-200",
+    state: "يعمل على مهمة",
+    deskX: 85,
+    deskY: 26,
+    x: 85,
+    y: 26,
+    activeTask: "صيانة وفحص سماعات وميكروفونات الفرقة قبل الحفل القادم",
+    bubble: "أفحص وأصين أجهزة الصوت",
+    latestOutput:
+      "اختبار السماعات والأسلاك والبطاريات قبل كل حفل لضمان جاهزية المعدات وخلوها من الأعطال.",
+    dealValueSar: 110000,
+  },
+  {
+    id: "nawaf",
+    name: "نواف",
+    role: "مسؤول متابعة الحجوزات وخدمة العملاء",
+    department: "تشغيل الحفلات والتعاقد",
+    focus: "متابعة استفسارات أهل الحفل وتأكيد التفاصيل حتى يوم الزواج",
+    deliverableType: "قائمة متابعة الحجوزات",
+    badge: "ق",
+    badgeClass: "bg-rose-400 text-zinc-950 border-rose-200",
+    state: "يراجع ملفاً",
+    deskX: 74,
+    deskY: 14,
+    x: 74,
+    y: 14,
+    activeTask: "متابعة تأكيد المواعيد والتفاصيل مع أهل الحفل قبل موعد الزواج",
+    bubble: "أتابع تأكيد حجوزات الزواج",
+    latestOutput:
+      "جدول متابعة يبدأ من استفسار أهل الحفل، مرور بتوقيع العقد، وحتى تأكيد الجاهزية قبل الحفل.",
+    dealValueSar: 85000,
   },
 ];
 
 const floorZones = [
   {
-    label: "الإدارة والخطط",
+    label: "العقود والحجوزات",
     x: 50,
     y: 20,
     tone: "border-sky-500/30 bg-sky-500/5 text-sky-300",
   },
   {
-    label: "التقنية والبيانات",
+    label: "المواهب والعازفون",
     x: 18,
     y: 60,
     tone: "border-emerald-500/30 bg-emerald-500/5 text-emerald-300",
@@ -366,19 +366,19 @@ const floorZones = [
     tone: "border-amber-400/50 bg-amber-400/10 text-amber-200",
   },
   {
-    label: "الأمن والشبكات",
+    label: "هندسة الصوت والمعدات",
     x: 52,
     y: 82,
     tone: "border-cyan-500/30 bg-cyan-500/5 text-cyan-300",
   },
   {
-    label: "المبيعات والصيانة",
+    label: "تعاقد أهل الحفل",
     x: 84,
     y: 45,
     tone: "border-purple-500/30 bg-purple-500/5 text-purple-300",
   },
   {
-    label: "التسويق والمحتوى",
+    label: "تسويق الحفلات",
     x: 18,
     y: 18,
     tone: "border-pink-500/30 bg-pink-500/5 text-pink-300",
@@ -387,89 +387,90 @@ const floorZones = [
 
 const practicalTaskPool = [
   {
-    title: "تجهيز 3 أفكار حملات تسويقية ونصوص إعلانية قصيرة",
+    title: "أفكار تسويقية لجذب أهل الحفل لحجز الفرقة الفنية",
     owner: "لينا",
-    department: "التسويق والإبداع",
+    department: "التسويق والمواهب",
     summary:
-      "صياغة زوايا إعلانية تركز على فائدة العميل المباشرة مع عبارة دعوة واضحة للتواصل.",
-    valueSar: 75000,
+      "تجهيز زوايا إعلانية تبرز انسجام الفنانين والعازفين وجودة الصوت في حفلات الزواج.",
+    valueSar: 85000,
   },
   {
-    title: "إعداد مسودة عرض سعر لعميل شركة",
+    title: "إعداد عرض تعهد حفلة زواج لأهل الحفل",
     owner: "عبدالعزيز",
-    department: "التجارة والمبيعات",
+    department: "تشغيل الحفلات والتعاقد",
     summary:
-      "تجهيز بنود العرض، مدة التنفيذ، وشروط الدفع والمتابعة لإرسالها للعميل.",
+      "تجهيز عرض واضح يشمل توفير الفرقة الفنية ومهندسي الصوت والعازفين والتوقيت.",
     valueSar: 140000,
   },
   {
-    title: "كتابة سيناريو فيديو ترويجي للخدمة",
-    owner: "راكان",
-    department: "التسويق والإبداع",
-    summary:
-      "تقسيم المشاهد واللقطات والنص الصوتي لمقطع قصير مناسب للمنصات الاجتماعية.",
-    valueSar: 60000,
-  },
-  {
-    title: "تحديد خطوات أتمتة استقبال العملاء",
+    title: "خطة تطوير وتدريب موهبة فنية جديدة",
     owner: "عبدالله",
-    department: "التقنية والذكاء الاصطناعي",
+    department: "التسويق والمواهب",
     summary:
-      "تصميم مسار تلقائي لجمع تفاصيل طلب العميل وتوجيهه للقسم المختص بسرعة.",
-    valueSar: 95000,
+      "تحديد جلسات الأداء والبروفات مع الفرقة لتجهيز الموهبة للمشاركات والحفلات.",
+    valueSar: 75000,
   },
   {
-    title: "تجهيز خطة عمل أسبوعية للتنفيذ",
-    owner: "خالد",
-    department: "الإدارة والعمليات",
+    title: "مخطط توزيع الصوت وموازنة الفرقة للقاعة",
+    owner: "محمد",
+    department: "الفرقة والصوت",
     summary:
-      "توزيع المهام اليومية وتحديد مسؤول كل خطوة وموعد تسليمها.",
-    valueSar: 85000,
+      "تحديد نقاط السماعات وموازنة صوت الفنانين والعازفين قبل بدء الحفل.",
+    valueSar: 90000,
+  },
+  {
+    title: "جدول تشغيل حفل ومواعيد البروفات والوصول",
+    owner: "خالد",
+    department: "تشغيل الحفلات والتعاقد",
+    summary:
+      "تنسيق مواعيد وصول مهندسي الصوت والعازفين والفنانين وتنفيذ الفقرات.",
+    valueSar: 95000,
   },
 ];
 
 function buildPracticalOutput(member: TeamMember, brief: string): string {
   const cleanBrief = brief.trim();
   if (member.id === "lena") {
-    return `أفكار تسويقية لـ (${cleanBrief}): 1) زاوية حل المشكلة بسرعة مع مثال واقعي. 2) زاوية مقارنة قبل وبعد الخدمة. 3) عرض تجريبي أو استشارة أولية مباشرة.`;
-  }
-  if (member.id === "rakan") {
-    return `سيناريو مرئي لـ (${cleanBrief}): مشهد افتتاحي يطرح السؤال الذي يهم العميل، يليه عرض سريع للحل العملي خلال 20 ثانية، ثم دعوة مباشرة للتواصل.`;
-  }
-  if (member.id === "abdulaziz") {
-    return `مسودة عرض تجاري لـ (${cleanBrief}): تقسيم العرض إلى نطاق العمل، المدة المتوقعة، السعر، وخطوة متابعة مباشرة مع العميل.`;
+    return `أفكار تسويقية لـ (${cleanBrief}): 1) إبراز تكامل الفرقة من فنانين وعازفين ومهندسي صوت. 2) عرض تجربة حفل زواج متكاملة تريح أهل الحفل. 3) تقديم ملف تعريفي للمواهب الفنية.`;
   }
   if (member.id === "abdullah") {
-    return `تصور تنفيذ ذكي لـ (${cleanBrief}): أتمتة استقبال الطلب، تصنيفه تلقائياً، وتجهيز رد أولي أو ملخص للفريق.`;
+    return `خطة تطوير مواهب لـ (${cleanBrief}): تقييم مستوى الموهبة، تدريبها على الأداء والانسجام مع العازفين، وتجهيزها للمشاركات والحفلات.`;
   }
-  return `مخرج عملي من ${member.name} بخصوص (${cleanBrief}): إعداد خطوة تنفيذ واضحة ضمن ${member.department} وجاهزة للمراجعة والاعتماد.`;
+  if (member.id === "abdulaziz" || member.id === "noura") {
+    return `تجهيز تعاقد وعرض لأهل الحفل بخصوص (${cleanBrief}): توضيح الفرقة الفنية، العازفين، مهندسي الصوت، المواعيد، وبنود الاتفاق بوضوح.`;
+  }
+  if (member.id === "mohammed" || member.id === "faisal" || member.id === "sultan") {
+    return `تجهيز صوتي وميداني لـ (${cleanBrief}): فحص المعدات، ضبط موازنة الصوت بين الفنانين والعازفين، وضمان استقرار التشغيل طوال الحفل.`;
+  }
+  return `مخرج عملي من ${member.name} بخصوص (${cleanBrief}): تجهيز خطوة تنفيذ واضحة ضمن ${member.department} للأنشطة الفنية وحفلات الزواج.`;
 }
 
 export default function PracticalOfficePage() {
   const [team, setTeam] = useState<TeamMember[]>(initialTeam);
   const [selectedId, setSelectedId] = useState<string>("lena");
   const [simRunning, setSimRunning] = useState<boolean>(true);
-  const [activeProjects, setActiveProjects] = useState<number>(5);
+  const [activeProjects, setActiveProjects] = useState<number>(4);
   const [addedDealsSar, setAddedDealsSar] = useState<number>(0);
   const [briefInput, setBriefInput] = useState<string>("");
 
   const [workItems, setWorkItems] = useState<WorkItem[]>([
     {
       id: "w-1",
-      title: "أفكار حملات تسويقية وعروض إطلاق خدمات المؤسسة",
+      title: "أفكار تسويقية لحجوزات حفلات الزواج وتطوير المواهب الفنية",
       owner: "لينا",
-      department: "التسويق والإبداع",
+      department: "التسويق والمواهب",
       summary:
-        "تجهيز أفكار إعلانية ونصوص مختصرة لاختبار أكثر رسالة تجذب العملاء.",
-      valueSar: 90000,
+        "تجهيز أفكار إعلانية ونصوص تبرز تعهد الحفلات وتوفير الفرقة الفنية ومهندسي الصوت والعازفين.",
+      valueSar: 95000,
       status: "بانتظار وسام النغم",
     },
     {
       id: "w-2",
-      title: "ترتيب خطة التنفيذ والمتابعة الأسبوعية",
+      title: "تجهيز نموذج التعاقد مع أهل الحفل وجدول تشغيل الفرقة",
       owner: "خالد",
-      department: "الإدارة والعمليات",
-      summary: "تحديد المهام العاجلة وتوزيعها بين التسويق والتقنية والمبيعات.",
+      department: "تشغيل الحفلات والتعاقد",
+      summary:
+        "تنسيق مواعيد مهندسي الصوت والعازفين والفنانين وتوضيح بنود الاتفاق مع أهل الحفل.",
       valueSar: 120000,
       status: "قيد التنفيذ",
     },
@@ -479,24 +480,25 @@ export default function PracticalOfficePage() {
     {
       id: "n-1",
       from: "لينا",
-      area: "التسويق والمحتوى",
+      area: "تسويق الحفلات",
       message:
-        "جهزت أفكار تسويقية عملية تبدأ بعرض المشكلة والحل المباشر للعميل.",
+        "جهزت أفكار تسويقية تركز على راحة أهل الحفل بتوفير الفرقة الفنية الكاملة ومهندسي الصوت والعازفين.",
       when: "الآن",
     },
     {
       id: "n-2",
-      from: "عبدالعزيز",
-      area: "المبيعات",
+      from: "محمد",
+      area: "هندسة الصوت",
       message:
-        "أي فكرة تسويقية تجيب استفسارات نجهز لها عرض سعر ورد سريع خلال نفس اليوم.",
+        "نضبط توزيع الصوت وموازنة صوت الفنانين مع العازفين قبل بدء حفل الزواج بوقت كافٍ.",
       when: "قبل دقيقة",
     },
     {
       id: "n-3",
-      from: "خالد",
-      area: "العمليات",
-      message: "ننسق في غرفة الاجتماعات لتحويل الأفكار إلى مهام قابلة للتنفيذ.",
+      from: "عبدالله",
+      area: "تطوير المواهب",
+      message:
+        "نتابع تطوير المواهب الفنية وتدريبها لتكون جاهزة للمشاركات والحفلات.",
       when: "قبل دقيقتين",
     },
   ]);
@@ -522,7 +524,7 @@ export default function PracticalOfficePage() {
             id: `note-${Date.now()}-${i}`,
             from: first.name,
             area: first.department,
-            message: `يناقش ${second.name} حول (${first.activeTask}) لتجهيز خطوة عملية.`,
+            message: `يناقش ${second.name} حول (${first.activeTask}) لتنفيذ العمل الفني بسلاسة.`,
             when: "الآن",
           },
           ...old.slice(0, 7),
@@ -558,7 +560,7 @@ export default function PracticalOfficePage() {
               state: toRoom ? "في اجتماع" : "يعمل على مهمة",
               bubble: toRoom
                 ? `يناقش ${second.name} في الاجتماع`
-                : "ينجز المهمة في قسمه",
+                : "ينجز المهمة الفنية",
             };
           }
           if (idx === j) {
@@ -567,7 +569,7 @@ export default function PracticalOfficePage() {
               x: 46 + (idx % 4) * 4,
               y: 49 + (idx % 3) * 4,
               state: "يناقش فكرة",
-              bubble: "يضيف فكرة عملية",
+              bubble: "يضيف فكرة للحفلات والمواهب",
             };
           }
           return person;
@@ -595,7 +597,7 @@ export default function PracticalOfficePage() {
         from: "وسام النغم",
         area: "الإدارة",
         message:
-          "دعوة الفريق إلى غرفة الاجتماعات لمناقشة الأفكار والخطط العملية.",
+          "دعوة الفريق إلى غرفة الاجتماعات لمناقشة حجوزات الزواج والمواهب الفنية.",
         when: "الآن",
       },
       ...old.slice(0, 7),
@@ -692,12 +694,13 @@ export default function PracticalOfficePage() {
                 WISSAM NEXUS HQ
               </span>
               <h1 className="text-lg font-extrabold text-white">
-                وسام النغم القابضة — المقر التفاعلي والعمل اليومي
+                وسام النغم القابضة — المقر الفني وحفلات الزواج
               </h1>
             </div>
             <p className="mt-1 text-xs text-zinc-400">
               المسؤول: <strong className="text-amber-300">وسام النغم</strong> •
-              فريق عمل يولد أفكاراً وخططاً وعروضاً عملية
+              إدارة وتطوير المواهب الفنية ومتعهدي حفلات الزواج (فنانون، عازفون،
+              مهندسو صوت)
             </p>
           </div>
 
@@ -736,7 +739,7 @@ export default function PracticalOfficePage() {
       <main className="mx-auto max-w-7xl space-y-6 px-6 py-6">
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
-            <p className="text-xs text-zinc-400">قيمة الفرص والمبيعات</p>
+            <p className="text-xs text-zinc-400">قيمة العقود والحجوزات</p>
             <p className="mt-1.5 font-mono text-2xl font-extrabold text-emerald-400">
               {totalSalesSar.toLocaleString("ar-SA")} ر.س
             </p>
@@ -746,17 +749,17 @@ export default function PracticalOfficePage() {
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
-            <p className="text-xs text-zinc-400">المشاريع والملفات الجارية</p>
+            <p className="text-xs text-zinc-400">ملفات الحفلات والمواهب</p>
             <p className="mt-1.5 text-2xl font-extrabold text-amber-300">
               {activeProjects} ملفات
             </p>
             <p className="mt-1 text-[11px] text-zinc-500">
-              موزعة بين التسويق والتقنية والمبيعات
+              تعاقدات زواج، تطوير مواهب، وهندسة صوت
             </p>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
-            <p className="text-xs text-zinc-400">أعضاء الفريق</p>
+            <p className="text-xs text-zinc-400">فريق العمل</p>
             <p className="mt-1.5 text-2xl font-extrabold text-white">
               {team.length} أعضاء
             </p>
@@ -767,7 +770,7 @@ export default function PracticalOfficePage() {
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
-            <p className="text-xs text-zinc-400">المخرجات والمهام المسجلة</p>
+            <p className="text-xs text-zinc-400">المخرجات والمهام الفنية</p>
             <p className="mt-1.5 text-2xl font-extrabold text-sky-300">
               {workItems.length} مخرجات
             </p>
@@ -820,174 +823,4 @@ export default function PracticalOfficePage() {
                     className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-1000 ease-in-out focus:outline-none"
                   >
                     <div className="mb-1 max-w-[145px] truncate rounded-full border border-white/15 bg-zinc-950/95 px-2 py-0.5 text-[10px] text-zinc-200 shadow">
-                      {person.bubble}
-                    </div>
-                    <div
-                      className={`mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-black shadow-lg transition-transform group-hover:scale-110 ${
-                        person.badgeClass
-                      } ${isSelected ? "scale-110 ring-4 ring-white/50" : ""}`}
-                    >
-                      {person.badge}
-                    </div>
-                    <span className="mt-1 block whitespace-nowrap rounded-md bg-zinc-950/90 px-2 py-0.5 text-[10px] font-bold text-white">
-                      {person.name}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="rounded-3xl border border-white/10 bg-zinc-900/60 p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="text-sm font-extrabold text-amber-300">
-                  نقاشات الفريق وتبادل الأفكار
-                </h2>
-                <span className="text-xs text-zinc-400">تحديث مباشر</span>
-              </div>
-              <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
-                {notes.map((n) => (
-                  <div
-                    key={n.id}
-                    className="rounded-2xl border border-white/5 bg-black/40 p-3 text-xs"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-white">
-                        {n.from}{" "}
-                        <span className="font-normal text-amber-300/80">
-                          • {n.area}
-                        </span>
-                      </span>
-                      <span className="font-mono text-[10px] text-zinc-500">
-                        {n.when}
-                      </span>
-                    </div>
-                    <p className="mt-1 leading-relaxed text-zinc-300">
-                      {n.message}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <aside className="flex flex-col justify-between space-y-5 rounded-3xl border border-white/10 bg-zinc-900/70 p-5 lg:col-span-4">
-            <div className="space-y-4">
-              <div className="border-b border-white/10 pb-4">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[11px] text-amber-300">
-                    TEAM WORKSTATION
-                  </span>
-                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                    {selectedMember.state}
-                  </span>
-                </div>
-                <h2 className="mt-2 text-xl font-extrabold text-white">
-                  {selectedMember.name}
-                </h2>
-                <p className="text-xs font-semibold text-amber-200/90">
-                  {selectedMember.role}
-                </p>
-                <p className="mt-0.5 text-xs text-zinc-400">
-                  {selectedMember.department} • يخرج:{" "}
-                  <span className="text-zinc-200">
-                    {selectedMember.deliverableType}
-                  </span>
-                </p>
-              </div>
-
-              <div className="space-y-2.5 rounded-2xl border border-white/10 bg-black/40 p-4 text-xs">
-                <p>
-                  <span className="text-zinc-500">دوره العملي: </span>
-                  <span className="text-zinc-100">{selectedMember.focus}</span>
-                </p>
-                <p>
-                  <span className="text-zinc-500">المهمة الحالية: </span>
-                  <span className="text-emerald-300">
-                    {selectedMember.activeTask}
-                  </span>
-                </p>
-              </div>
-
-              <div className="rounded-2xl border border-amber-400/25 bg-amber-400/5 p-4 text-xs">
-                <p className="font-bold text-amber-300">
-                  أحدث فكرة / مخرج عملي من {selectedMember.name}:
-                </p>
-                <p className="mt-1.5 leading-relaxed text-zinc-200">
-                  {selectedMember.latestOutput}
-                </p>
-              </div>
-            </div>
-
-            <form
-              onSubmit={handleAssignWork}
-              className="space-y-2.5 border-t border-white/10 pt-4"
-            >
-              <label className="block text-xs font-bold text-white">
-                اطلب فكرة أو خطة أو عرض من {selectedMember.name}:
-              </label>
-              <input
-                type="text"
-                value={briefInput}
-                onChange={(e) => setBriefInput(e.target.value)}
-                placeholder="مثال: عطني أفكار تسويقية لجذب شركات تحتاج شبكات وصيانة..."
-                className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-amber-400 focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-amber-400 py-2.5 text-xs font-extrabold text-zinc-950 transition hover:bg-amber-300"
-              >
-                توليد المخرج وتسجيل المهمة
-              </button>
-            </form>
-          </aside>
-        </section>
-
-        <section className="rounded-3xl border border-white/10 bg-zinc-900/60 p-6">
-          <h2 className="mb-4 text-base font-extrabold text-white">
-            الأفكار والمهام والمخرجات العملية
-          </h2>
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {workItems.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 p-4"
-              >
-                <div>
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="font-bold text-amber-300">
-                      {item.owner} • {item.department}
-                    </span>
-                    <span className="font-mono text-emerald-400">
-                      {item.valueSar.toLocaleString("ar-SA")} ر.س
-                    </span>
-                  </div>
-                  <h3 className="mt-2 text-xs font-extrabold leading-relaxed text-white">
-                    {item.title}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
-                    {item.summary}
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between pt-2">
-                  <span className="rounded-lg bg-white/5 px-2.5 py-1 text-[11px] text-zinc-300">
-                    {item.status}
-                  </span>
-                  {item.status !== "معتمد" && (
-                    <button
-                      type="button"
-                      onClick={() => approveWork(item.id)}
-                      className="rounded-lg bg-emerald-500 px-3 py-1 text-[11px] font-bold text-zinc-950 transition hover:bg-emerald-400"
-                    >
-                      اعتماد
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </main>
-    </div>
-  );
-}
+                      {person.bubble
