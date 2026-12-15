@@ -1,11 +1,16 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 
 type ActivityItem = {
   code: string;
   name: string;
-  sector: "البنية التحتية والصيانة" | "التجزئة والجملة" | "البرمجيات والـ AI" | "الفنون والإنتاج";
+  sector:
+    | "البنية التحتية والصيانة"
+    | "التجزئة والجملة"
+    | "البرمجيات والـ AI"
+    | "الفنون والإنتاج";
 };
 
 type TaskItem = {
@@ -80,16 +85,17 @@ const sectors = [
 ] as const;
 
 export default function HomePage() {
-  const [selectedSector, setSelectedSector] = useState<(typeof sectors)[number]>("الكل");
+  const [selectedSector, setSelectedSector] =
+    useState<(typeof sectors)[number]>("الكل");
   const [command, setCommand] = useState("");
   const [tasks, setTasks] = useState<TaskItem[]>([
     {
       id: "init-1",
       agentName: "مدير المشاريع AI",
       department: "قسم الإدارة",
-      title: `اعتماد ملف ${companyInfo.name} وتصنيف 45 نشاطاً تجارياً`,
+      title: `اعتماد ملف ${companyInfo.name} وتصنيف الأنشطة التجارية`,
       output:
-        "تم تسجيل بيانات التواصل الرسمية وتوزيع الأنشطة على المسارات التقنية، التجارية، والصيانة، والإنتاج.",
+        "تم تسجيل بيانات التواصل الرسمية وتوزيع الأنشطة على المسارات التقنية، التجارية، الصيانة، والإنتاج.",
       status: "بانتظار موافقة CEO",
     },
   ]);
@@ -110,7 +116,8 @@ export default function HomePage() {
         agentName: "مدير المشاريع AI",
         department: "قسم الإدارة",
         title: `خطة تنفيذ لـ ${companyInfo.name}: ${text}`,
-        output: "تم إنشاء خطة العمل وتوزيع المهام على الأبحاث، التسويق، المحتوى، والمحاسبة.",
+        output:
+          "تم إنشاء خطة العمل وتوزيع المهام على الأبحاث، التسويق، المحتوى، والمحاسبة.",
         status: "بانتظار موافقة CEO",
       },
       {
@@ -143,37 +150,94 @@ export default function HomePage() {
 
   return (
     <div dir="rtl" className="min-h-screen bg-zinc-950 text-zinc-100">
-      <header className="border-b border-zinc-800 bg-zinc-900/70 backdrop-blur">
+      {/* الشريط العلوي مع أزرار التنقل */}
+      <header className="sticky top-0 z-30 border-b border-zinc-800 bg-zinc-900/85 backdrop-blur">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="rounded-lg bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-bold text-emerald-400 border border-emerald-500/30">
+              <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 font-mono text-xs font-bold text-emerald-400">
                 WissamNexusOS
               </span>
               <h1 className="text-lg font-bold text-white">{companyInfo.name}</h1>
             </div>
             <p className="mt-1 text-xs text-zinc-400">
-              هاتف: <span dir="ltr">{companyInfo.phone}</span> • البريد: {companyInfo.email}
+              هاتف: <span dir="ltr">{companyInfo.phone}</span> • البريد:{" "}
+              {companyInfo.email}
             </p>
           </div>
 
-          <div className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs text-emerald-300">
-            {activities.length} نشاطاً مسجلاً • 5 وكلاء AI نشطون
-          </div>
+          {/* أزرار التنقل السريع */}
+          <nav className="flex flex-wrap items-center gap-2.5">
+            <Link
+              href="/office"
+              className="flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-bold text-zinc-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
+            >
+              <span className="h-2 w-2 animate-ping rounded-full bg-zinc-950" />
+              دخول المكتب التفاعلي الحي
+            </Link>
+
+            <a
+              href="#command-center"
+              className="rounded-xl border border-zinc-700 bg-zinc-800/80 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-700"
+            >
+              أوامر CEO
+            </a>
+
+            <a
+              href="#tasks-board"
+              className="rounded-xl border border-zinc-700 bg-zinc-800/80 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-700"
+            >
+              المهام ({tasks.length})
+            </a>
+
+            <a
+              href="#activities-catalog"
+              className="rounded-xl border border-zinc-700 bg-zinc-800/80 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-700"
+            >
+              الأنشطة ({activities.length})
+            </a>
+          </nav>
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl space-y-8 px-6 py-8">
+        {/* بطاقة ترحيبية للوصول السريع للمكتب */}
+        <section className="flex flex-col justify-between gap-4 rounded-2xl border border-emerald-500/25 bg-gradient-to-l from-emerald-500/10 via-zinc-900 to-zinc-900 p-6 sm:flex-row sm:items-center">
+          <div>
+            <span className="font-mono text-xs text-emerald-400">
+              LIVE DIGITAL HEADQUARTERS
+            </span>
+            <h2 className="mt-1 text-xl font-bold text-white">
+              شاهد موظفي الذكاء الاصطناعي يعملون ويتحركون داخل مقر المؤسسة
+            </h2>
+            <p className="mt-1 text-xs text-zinc-400">
+              انتقل إلى المقر الرقمي لمتابعة حركة الوكلاء، عقد اجتماعات عاجلة، أو توجيه كل موظف في مكتبه.
+            </p>
+          </div>
+          <Link
+            href="/office"
+            className="shrink-0 rounded-xl bg-emerald-500 px-5 py-3 text-center text-xs font-bold text-zinc-950 transition hover:bg-emerald-400"
+          >
+            فتح المكتب التفاعلي ←
+          </Link>
+        </section>
+
         {/* أمر المدير التنفيذي */}
-        <section className="rounded-2xl border border-emerald-500/30 bg-zinc-900/80 p-6">
+        <section
+          id="command-center"
+          className="rounded-2xl border border-zinc-800 bg-zinc-900/80 p-6"
+        >
           <h2 className="text-lg font-bold text-white">
-            أمر المدير التنفيذي (CEO) — المهمة رقم 1
+            أمر المدير التنفيذي (CEO) — غرفة القيادة
           </h2>
           <p className="mt-1 text-xs text-zinc-400">
-            حدد النشاط أو المشروع الذي تريد أن تبدأ به {companyInfo.name} أولاً ليقوم مدير المشاريع بتقسيمه على الفريق.
+            حدد النشاط أو المشروع الذي تريد أن تبدأ به {companyInfo.name} ليقوم مدير المشاريع بتقسيمه على الفريق.
           </p>
 
-          <form onSubmit={handleSendCommand} className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <form
+            onSubmit={handleSendCommand}
+            className="mt-4 flex flex-col gap-3 sm:flex-row"
+          >
             <input
               type="text"
               value={command}
@@ -191,7 +255,7 @@ export default function HomePage() {
         </section>
 
         {/* المهام والموافقات */}
-        <section className="space-y-3">
+        <section id="tasks-board" className="space-y-3">
           <h2 className="text-lg font-bold text-white">سجل المهام والقرارات</h2>
           {tasks.map((task) => (
             <div
@@ -213,7 +277,7 @@ export default function HomePage() {
                   موافقة CEO
                 </button>
               ) : (
-                <span className="shrink-0 rounded-xl bg-emerald-500/15 px-3 py-1.5 text-xs text-emerald-300 border border-emerald-500/30">
+                <span className="shrink-0 rounded-xl border border-emerald-500/30 bg-emerald-500/15 px-3 py-1.5 text-xs text-emerald-300">
                   {task.status}
                 </span>
               )}
@@ -222,7 +286,7 @@ export default function HomePage() {
         </section>
 
         {/* دليل الأنشطة التجارية */}
-        <section className="space-y-4">
+        <section id="activities-catalog" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-white">
               الأنشطة التجارية المعتمدة ({filteredActivities.length})
@@ -234,8 +298,8 @@ export default function HomePage() {
                   onClick={() => setSelectedSector(sector)}
                   className={`rounded-xl px-3 py-1.5 text-xs font-medium transition ${
                     selectedSector === sector
-                      ? "bg-emerald-500 text-zinc-950 font-bold"
-                      : "bg-zinc-900 text-zinc-300 border border-zinc-800 hover:border-zinc-700"
+                      ? "bg-emerald-500 font-bold text-zinc-950"
+                      : "border border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700"
                   }`}
                 >
                   {sector}
@@ -254,7 +318,9 @@ export default function HomePage() {
                   <span className="font-mono text-emerald-400">{item.code}</span>
                   <span className="text-zinc-500">{item.sector}</span>
                 </div>
-                <p className="mt-2 text-sm font-medium text-zinc-100">{item.name}</p>
+                <p className="mt-2 text-sm font-medium text-zinc-100">
+                  {item.name}
+                </p>
               </div>
             ))}
           </div>
