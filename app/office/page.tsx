@@ -3,432 +3,889 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-type AgentEntity = {
+type ExpertStatus = "في اجتماع" | "يعمل بتركيز" | "يراجع تقريراً" | "يناقش توصية";
+
+type ExpertAgent = {
   id: string;
   name: string;
-  role: string;
+  title: string;
   department: string;
+  expertise: string;
+  style: string;
   badge: string;
-  color: string;
-  deskX: number; // النسبة المئوية على الخريطة من اليسار
-  deskY: number; // النسبة المئوية على الخريطة من الأعلى
+  badgeClass: string;
+  status: ExpertStatus;
+  deskX: number;
+  deskY: number;
   x: number;
   y: number;
-  activity: string;
+  currentWork: string;
   bubble: string;
-  sectorCode: string;
+  lastRecommendation: string;
+  salesContribution: number; // بالريال السعودي
 };
 
-const initialAgents: AgentEntity[] = [
+type AutoTask = {
+  id: string;
+  title: string;
+  ownerName: string;
+  department: string;
+  budgetSar: number;
+  status: "جاري التنفيذ" | "بانتظار وسام النغم" | "معتمد";
+};
+
+type DiscussionMsg = {
+  id: string;
+  speaker: string;
+  role: string;
+  text: string;
+  time: string;
+};
+
+const initialExperts: ExpertAgent[] = [
   {
-    id: "pm",
-    name: "مدير المشاريع AI",
-    role: "Project Manager",
-    department: "الإدارة والعمليات",
-    badge: "PM",
-    color: "bg-emerald-500 text-zinc-950 border-emerald-300",
-    deskX: 22,
+    id: "khaled",
+    name: "د. خالد العتيبي",
+    title: "الرئيس التنفيذي للعمليات (COO)",
+    department: "الإدارة التنفيذية",
+    expertise: "إدارة المشاريع والتحول الرقمي",
+    style: "حازم ومنظم، يربط كل خطوة بمؤشرات الإنجاز والجدول الزمني",
+    badge: "خ.ع",
+    badgeClass: "bg-sky-400 text-zinc-950 border-sky-200",
+    status: "في اجتماع",
+    deskX: 34,
+    deskY: 22,
+    x: 45,
+    y: 48,
+    currentWork: "إدارة اجتماع تشغيل المشاريع وتوزيع المهام على القطاعات",
+    bubble: "نراجع خطة التشغيل الآن",
+    lastRecommendation: "البدء بمشروع مدمج يجمع الذكاء الاصطناعي وتكامل الأنظمة لعملاء الشركات.",
+    salesContribution: 185000,
+  },
+  {
+    id: "noura",
+    name: "د. نورة الشمري",
+    title: "المستشار الاستراتيجي",
+    department: "الإدارة التنفيذية",
+    expertise: "استراتيجيات الأعمال والنمو",
+    style: "تحليلية استشرافية، تقيس الفرص طويلة المدى وتوازن المخاطر",
+    badge: "ن.ش",
+    badgeClass: "bg-indigo-400 text-zinc-950 border-indigo-200",
+    status: "يناقش توصية",
+    deskX: 66,
+    deskY: 22,
+    x: 54,
+    y: 48,
+    currentWork: "صياغة التوصيات الاستراتيجية لتوسع مؤسسة وسام النغم القابضة",
+    bubble: "أوصي بالتركيز على العقود المتكررة",
+    lastRecommendation: "تأسيس باقات سنوية للصيانة والاستضافة السحابية لضمان استقرار الإيرادات.",
+    salesContribution: 140000,
+  },
+  {
+    id: "abdullah",
+    name: "م. عبدالله المطيري",
+    title: "كبير مستشاري الذكاء الاصطناعي",
+    department: "التقنية والذكاء الاصطناعي",
+    expertise: "تخطيط الحلول الذكية ووكلاء AI Agents",
+    style: "عملي ومعماري، يحول الأهداف التجارية إلى مسارات عمل ذكية",
+    badge: "ع.م",
+    badgeClass: "bg-emerald-400 text-zinc-950 border-emerald-200",
+    status: "يعمل بتركيز",
+    deskX: 16,
+    deskY: 42,
+    x: 16,
+    y: 42,
+    currentWork: "تصميم وكلاء ذكاء اصطناعي لأتمتة عمليات العملاء والتحليلات",
+    bubble: "أبني نموذج الوكيل الذكي",
+    lastRecommendation: "تخصيص وكيل ذكي لكل قطاع لرفع سرعة الاستجابة وتقليل الجهد التشغيلي.",
+    salesContribution: 210000,
+  },
+  {
+    id: "turki",
+    name: "م. تركي الحربي",
+    title: "كبير مهندسي البرمجيات",
+    department: "التقنية والذكاء الاصطناعي",
+    expertise: "تطوير الأنظمة والتطبيقات والواجهات",
+    style: "دقيق وهندسي، يركز على قابلية التوسع وجودة الكود والواجهة",
+    badge: "ت.ح",
+    badgeClass: "bg-teal-400 text-zinc-950 border-teal-200",
+    status: "يعمل بتركيز",
+    deskX: 16,
+    deskY: 62,
+    x: 16,
+    y: 62,
+    currentWork: "تطوير البنية البرمجية والتطبيقات ومنصات تكامل الأنظمة",
+    bubble: "أختبر واجهات الربط البرمجي",
+    lastRecommendation: "اعتماد معمارية معيارية تتيح إطلاق التطبيقات والأنظمة بسرعة أعلى.",
+    salesContribution: 165000,
+  },
+  {
+    id: "reem",
+    name: "د. ريم القحطاني",
+    title: "خبيرة علوم البيانات والبيانات الضخمة",
+    department: "التقنية والذكاء الاصطناعي",
+    expertise: "التحليلات والتنبؤات والبيانات الضخمة",
+    style: "مبنية على الأرقام، لا تقبل قراراً دون مؤشرات ونتائج قياس",
+    badge: "ر.ق",
+    badgeClass: "bg-cyan-400 text-zinc-950 border-cyan-200",
+    status: "يراجع تقريراً",
+    deskX: 16,
+    deskY: 82,
+    x: 16,
+    y: 82,
+    currentWork: "تحليل بيانات السوق والتنبؤ بمعدلات الطلب والربحية",
+    bubble: "المؤشرات تشير لنمو قوي",
+    lastRecommendation: "تفعيل لوحات مؤشرات تنبؤية لمتابعة المبيعات والطلب في كل قطاع.",
+    salesContribution: 125000,
+  },
+  {
+    id: "fahad",
+    name: "د. فهد الزهراني",
+    title: "كبير مستشاري الأمن السيبراني",
+    department: "الأمن السيبراني",
+    expertise: "إدارة المخاطر والحوكمة والامتثال",
+    style: "وقائي وصارم في الحوكمة، يضع الضوابط الأمنية قبل الإطلاق",
+    badge: "ف.ز",
+    badgeClass: "bg-amber-400 text-zinc-950 border-amber-200",
+    status: "يراجع تقريراً",
+    deskX: 35,
+    deskY: 78,
+    x: 35,
+    y: 78,
+    currentWork: "مراجعة التقرير الأمني وحوكمة البيانات وسياسات الامتثال",
+    bubble: "أدقق الضوابط والمخاطر الأمنية",
+    lastRecommendation: "تطبيق صلاحيات صارمة وتشفير شامل وتدقيق دوري لجميع الأنظمة.",
+    salesContribution: 130000,
+  },
+  {
+    id: "sara",
+    name: "م. سارة العنزي",
+    title: "خبيرة اختبار الاختراق والدفاع السيبراني",
+    department: "الأمن السيبراني",
+    expertise: "تقييم الثغرات والحماية الاستباقية",
+    style: "هجومية دفاعية، تبحث عن نقاط الضعف قبل أن يستغلها أحد",
+    badge: "س.ع",
+    badgeClass: "bg-orange-400 text-zinc-950 border-orange-200",
+    status: "يعمل بتركيز",
+    deskX: 46,
+    deskY: 84,
+    x: 46,
+    y: 84,
+    currentWork: "إجراء فحوصات الثغرات ومحاكاة الهجمات لحماية المنصات",
+    bubble: "أفحص الثغرات وأرفع الحصانة",
+    lastRecommendation: "إجراء اختبارات اختراق دورية قبل تسليم أي مشروع تقني للعملاء.",
+    salesContribution: 95000,
+  },
+  {
+    id: "mohammed",
+    name: "م. محمد الدوسري",
+    title: "كبير مهندسي الشبكات",
+    department: "الشبكات والبنية التحتية",
+    expertise: "البنية التحتية والاتصالات وتمديد الشبكات",
+    style: "ميداني ومنهجي، يضمن استقرار الاتصال وتكامل التمديدات",
+    badge: "م.د",
+    badgeClass: "bg-lime-400 text-zinc-950 border-lime-200",
+    status: "يعمل بتركيز",
+    deskX: 60,
+    deskY: 84,
+    x: 60,
+    y: 84,
+    currentWork: "تخطيط شبكات الاتصالات والحواسيب والبنية التحتية للمواقع",
+    bubble: "أضبط مسارات الشبكة والاتصال",
+    lastRecommendation: "توحيد معايير التمديد والشبكات لتقليل الأعطال ورفع الكفاءة.",
+    salesContribution: 155000,
+  },
+  {
+    id: "faisal",
+    name: "م. فيصل الرشيدي",
+    title: "خبير الخوادم والحوسبة السحابية",
+    department: "الشبكات والبنية التحتية",
+    expertise: "الخوادم والاستضافة وبيئات السحابة",
+    style: "موثوق وعالي الجاهزية، يركز على الاستمرارية والنسخ الاحتياطي",
+    badge: "ف.ر",
+    badgeClass: "bg-emerald-300 text-zinc-950 border-emerald-100",
+    status: "يناقش توصية",
+    deskX: 72,
+    deskY: 80,
+    x: 72,
+    y: 80,
+    currentWork: "تهيئة بيئات الاستضافة والخوادم السحابية والنسخ الاحتياطي",
+    bubble: "الجاهزية السحابية 99.98%",
+    lastRecommendation: "تفعيل النسخ الاحتياطي التلقائي متعدد المناطق للمشاريع الحرجة.",
+    salesContribution: 120000,
+  },
+  {
+    id: "abdulaziz",
+    name: "أ. عبدالعزيز السبيعي",
+    title: "مدير المبيعات التجارية",
+    department: "التجارة والمبيعات",
+    expertise: "مبيعات الجملة والتجزئة للأجهزة والأنظمة",
+    style: "تجاري ومباشر، يركز على إغلاق الفرص وتحقيق العائد الفوري",
+    badge: "ع.س",
+    badgeClass: "bg-green-400 text-zinc-950 border-green-200",
+    status: "يعمل بتركيز",
+    deskX: 85,
+    deskY: 64,
+    x: 85,
+    y: 64,
+    currentWork: "متابعة فرصة بيع جديدة وتجهيز عروض الجملة والتجزئة",
+    bubble: "أتابع فرصة بيع واعدة الآن",
+    lastRecommendation: "تقديم عروض مجمعة للأجهزة والشبكات لرفع متوسط قيمة الصفقة.",
+    salesContribution: 290000,
+  },
+  {
+    id: "muneera",
+    name: "أ. منيرة الحربي",
+    title: "مستشار تطوير الأعمال",
+    department: "التجارة والمبيعات",
+    expertise: "الشراكات الاستراتيجية وبناء علاقات العملاء",
+    style: "دبلوماسية واستراتيجية، تبني شراكات طويلة الأمد مع الجهات",
+    badge: "م.ح",
+    badgeClass: "bg-fuchsia-400 text-zinc-950 border-fuchsia-200",
+    status: "في اجتماع",
+    deskX: 85,
+    deskY: 44,
+    x: 56,
+    y: 54,
+    currentWork: "تطوير شراكات تجارية ومؤسسية لفتح أسواق جديدة",
+    bubble: "نفتح شراكة استراتيجية جديدة",
+    lastRecommendation: "إبرام اتفاقيات توريد وشراكة مع مزودي الحلول والجهات المستفيدة.",
+    salesContribution: 195000,
+  },
+  {
+    id: "sultan",
+    name: "م. سلطان المطيري",
+    title: "كبير خبراء الصيانة التقنية",
+    department: "الصيانة والدعم الفني",
+    expertise: "صيانة الحواسيب والطابعات والهواتف والأجهزة",
+    style: "عملي وسريع التشخيص، يحول الأعطال إلى حلول جذرية",
+    badge: "س.م",
+    badgeClass: "bg-yellow-400 text-zinc-950 border-yellow-200",
+    status: "يعمل بتركيز",
+    deskX: 85,
     deskY: 26,
-    x: 22,
+    x: 85,
     y: 26,
-    activity: "ينسق المهام بين الأقسام",
-    bubble: "أراجع خطة العمل...",
-    sectorCode: "620101",
+    currentWork: "وضع بروتوكول الصيانة الدورية للأجهزة والأنظمة والملحقات",
+    bubble: "أفحص معايير الصيانة وجودتها",
+    lastRecommendation: "إطلاق عقود صيانة وقائية دورية لتقليل توقف أجهزة العملاء.",
+    salesContribution: 110000,
   },
   {
-    id: "research",
-    name: "الباحث AI",
-    role: "Market & Data Analyst",
-    department: "الأبحاث والبيانات",
-    badge: "RS",
-    color: "bg-cyan-400 text-zinc-950 border-cyan-200",
-    deskX: 76,
-    deskY: 26,
-    x: 76,
-    y: 26,
-    activity: "يحلل بيانات السوق والمنافسين",
-    bubble: "أفحص بيانات القطاع...",
-    sectorCode: "631113",
+    id: "nawaf",
+    name: "أ. نواف القحطاني",
+    title: "خبير خدمة العملاء والدعم",
+    department: "الصيانة والدعم الفني",
+    expertise: "إدارة البلاغات والتذاكر وتجربة المستفيد",
+    style: "متعاون ومنضبط بالوقت، يتابع رضا العميل حتى إغلاق التذكرة",
+    badge: "ن.ق",
+    badgeClass: "bg-rose-400 text-zinc-950 border-rose-200",
+    status: "يراجع تقريراً",
+    deskX: 74,
+    deskY: 14,
+    x: 74,
+    y: 14,
+    currentWork: "متابعة مؤشرات خدمة العملاء وسرعة إغلاق البلاغات الفنية",
+    bubble: "نحافظ على سرعة استجابة عالية",
+    lastRecommendation: "تحديد مستويات خدمة (SLA) واضحة لكل بلاغ تقني أو استفسار.",
+    salesContribution: 85000,
   },
   {
-    id: "marketing",
-    name: "المسوق AI",
-    role: "Growth & Marketing",
-    department: "التسويق والمبيعات",
-    badge: "MK",
-    color: "bg-purple-400 text-zinc-950 border-purple-200",
-    deskX: 22,
-    deskY: 74,
-    x: 22,
-    y: 74,
-    activity: "يجهز حملات الاستحواذ",
-    bubble: "نجهز الحملة القادمة",
-    sectorCode: "474130",
+    id: "lena",
+    name: "أ. لينا الشمري",
+    title: "المدير الإبداعي",
+    department: "الإعلام والإبداع",
+    expertise: "الهوية البصرية والحملات الإبداعية والفنون",
+    style: "مبتكرة وجمالية، تربط الهوية البصرية برسالة العلامة التجارية",
+    badge: "ل.ش",
+    badgeClass: "bg-pink-400 text-zinc-950 border-pink-200",
+    status: "في اجتماع",
+    deskX: 24,
+    deskY: 14,
+    x: 42,
+    y: 54,
+    currentWork: "عرض حملة تسويقية وهوية بصرية متكاملة لمشاريع المؤسسة",
+    bubble: "أعرض تصور الحملة الإبداعية",
+    lastRecommendation: "توحيد الهوية البصرية والحملات الإعلانية عبر جميع المنصات.",
+    salesContribution: 145000,
   },
   {
-    id: "content",
-    name: "كاتب المحتوى AI",
-    role: "Creative & Content",
-    department: "المحتوى والإنتاج",
-    badge: "CT",
-    color: "bg-pink-400 text-zinc-950 border-pink-200",
-    deskX: 50,
-    deskY: 76,
-    x: 50,
-    y: 76,
-    activity: "يصيغ العروض والمحتوى الإبداعي",
-    bubble: "أكتب العرض التعريفي",
-    sectorCode: "591202",
-  },
-  {
-    id: "finance",
-    name: "المحاسب AI",
-    role: "Financial Controller",
-    department: "المالية والحوكمة",
-    badge: "FN",
-    color: "bg-amber-400 text-zinc-950 border-amber-200",
-    deskX: 78,
-    deskY: 74,
-    x: 78,
-    y: 74,
-    activity: "يراجع التكاليف والتسعير",
-    bubble: "الأرقام متوازنة 100%",
-    sectorCode: "FIN-44",
+    id: "rakan",
+    name: "أ. راكان العتيبي",
+    title: "خبير الإنتاج الرقمي والرسوم المتحركة",
+    department: "الإعلام والإبداع",
+    expertise: "الموشن جرافيك والرسوم المتحركة والإنتاج الرقمي",
+    style: "بصري وسردي، يحول الأفكار المعقدة إلى محتوى مرئي جذاب",
+    badge: "ر.ع",
+    badgeClass: "bg-violet-400 text-zinc-950 border-violet-200",
+    status: "يعمل بتركيز",
+    deskX: 12,
+    deskY: 22,
+    x: 12,
+    y: 22,
+    currentWork: "إنتاج مواد مرئية وموشن جرافيك تعريفية للمشاريع والخدمات",
+    bubble: "أنتج المشهد التعريفي للمشروع",
+    lastRecommendation: "إنتاج عروض مرئية قصيرة توضح حلول المؤسسة للعملاء بسرعة.",
+    salesContribution: 105000,
   },
 ];
 
-const zones = [
-  { name: "مكتب المدير التنفيذي (CEO)", x: 50, y: 18, style: "border-amber-500/40 bg-amber-500/10 text-amber-300" },
-  { name: "محطة إدارة المشاريع", x: 22, y: 26, style: "border-emerald-500/30 bg-zinc-900/90 text-emerald-300" },
-  { name: "مختبر الأبحاث والـ AI", x: 76, y: 26, style: "border-cyan-500/30 bg-zinc-900/90 text-cyan-300" },
-  { name: "طاولة الاجتماعات المركزية", x: 50, y: 50, style: "border-zinc-700 bg-zinc-800/80 text-zinc-200" },
-  { name: "جناح التسويق والمبيعات", x: 22, y: 74, style: "border-purple-500/30 bg-zinc-900/90 text-purple-300" },
-  { name: "استوديو المحتوى والفنون", x: 50, y: 76, style: "border-pink-500/30 bg-zinc-900/90 text-pink-300" },
-  { name: "الإدارة المالية والمحاسبة", x: 78, y: 74, style: "border-amber-500/30 bg-zinc-900/90 text-amber-300" },
+const sectorZones = [
+  { label: "الإدارة التنفيذية", x: 50, y: 20, tone: "border-sky-500/30 bg-sky-500/5 text-sky-300" },
+  { label: "التقنية والذكاء الاصطناعي", x: 18, y: 60, tone: "border-emerald-500/30 bg-emerald-500/5 text-emerald-300" },
+  { label: "غرفة الاجتماعات الرئيسية", x: 50, y: 51, tone: "border-amber-400/50 bg-amber-400/10 text-amber-200" },
+  { label: "الأمن السيبراني والشبكات", x: 52, y: 82, tone: "border-cyan-500/30 bg-cyan-500/5 text-cyan-300" },
+  { label: "التجارة والمبيعات والصيانة", x: 84, y: 45, tone: "border-purple-500/30 bg-purple-500/5 text-purple-300" },
+  { label: "الإعلام والإبداع", x: 18, y: 18, tone: "border-pink-500/30 bg-pink-500/5 text-pink-300" },
 ];
 
-export default function LiveVirtualOffice() {
-  const [agents, setAgents] = useState<AgentEntity[]>(initialAgents);
-  const [selectedId, setSelectedId] = useState<string>("pm");
-  const [isSimulating, setIsSimulating] = useState<boolean>(true);
-  const [logs, setLogs] = useState<string[]>([
-    "تم افتتاح مقر مؤسسة وسام النغم القابضة — جميع الوكلاء في مواقعهم.",
+const generatedTaskTemplates = [
+  {
+    title: "تصميم وكيل ذكاء اصطناعي لأتمتة عمليات العملاء",
+    ownerName: "م. عبدالله المطيري",
+    department: "التقنية والذكاء الاصطناعي",
+    budgetSar: 95000,
+  },
+  {
+    title: "مراجعة أمنية شاملة واختبار ثغرات للأنظمة السحابية",
+    ownerName: "د. فهد الزهراني",
+    department: "الأمن السيبراني",
+    budgetSar: 75000,
+  },
+  {
+    title: "إعداد عرض تجاري لتوريد أجهزة وشبكات المؤسسات",
+    ownerName: "أ. عبدالعزيز السبيعي",
+    department: "التجارة والمبيعات",
+    budgetSar: 160000,
+  },
+  {
+    title: "إطلاق حملة بصرية وموشن جرافيك تعريفية للمشروع",
+    ownerName: "أ. لينا الشمري",
+    department: "الإعلام والإبداع",
+    budgetSar: 65000,
+  },
+  {
+    title: "بناء نموذج تنبؤي للمبيعات والطلب التشغيلي",
+    ownerName: "د. ريم القحطاني",
+    department: "التقنية والذكاء الاصطناعي",
+    budgetSar: 80000,
+  },
+  {
+    title: "اعتماد خطة الصيانة الدورية ومستويات الدعم الفني",
+    ownerName: "م. سلطان المطيري",
+    department: "الصيانة والدعم الفني",
+    budgetSar: 55000,
+  },
+];
+
+export default function HoldingDigitalOffice() {
+  const [experts, setExperts] = useState<ExpertAgent[]>(initialExperts);
+  const [selectedExpertId, setSelectedExpertId] = useState<string>("khaled");
+  const [simulationActive, setSimulationActive] = useState<boolean>(true);
+  const [activeProjectsCount, setActiveProjectsCount] = useState<number>(6);
+  const [extraSalesSar, setExtraSalesSar] = useState<number>(0);
+  const [ceoDirective, setCeoDirective] = useState<string>("");
+
+  const [tasks, setTasks] = useState<AutoTask[]>([
+    {
+      id: "task-1",
+      title: "اجتماع تشغيل المشاريع ومواءمة خطط القطاعات",
+      ownerName: "د. خالد العتيبي",
+      department: "الإدارة التنفيذية",
+      budgetSar: 140000,
+      status: "جاري التنفيذ",
+    },
+    {
+      id: "task-2",
+      title: "مراجعة التقرير الأمني وحوكمة البيانات",
+      ownerName: "د. فهد الزهراني",
+      department: "الأمن السيبراني",
+      budgetSar: 85000,
+      status: "بانتظار وسام النغم",
+    },
+    {
+      id: "task-3",
+      title: "عرض حملة تسويقية وهوية بصرية متكاملة",
+      ownerName: "أ. لينا الشمري",
+      department: "الإعلام والإبداع",
+      budgetSar: 70000,
+      status: "جاري التنفيذ",
+    },
   ]);
-  const [message, setMessage] = useState("");
 
-  const selectedAgent = agents.find((a) => a.id === selectedId) || agents[0];
+  const [discussions, setDiscussions] = useState<DiscussionMsg[]>([
+    {
+      id: "d-1",
+      speaker: "د. خالد العتيبي",
+      role: "COO",
+      text: "نرحب بتوجيهات وسام النغم؛ ننسق الآن بين التقنية والمبيعات والإبداع لإطلاق المرحلة الحالية بكفاءة.",
+      time: "الآن",
+    },
+    {
+      id: "d-2",
+      speaker: "م. عبدالله المطيري",
+      role: "كبير مستشاري AI",
+      text: "أقترح ربط وكلاء الذكاء الاصطناعي بتحليلات البيانات التي تعدها د. ريم لتسريع اتخاذ القرار.",
+      time: "قبل دقيقة",
+    },
+    {
+      id: "d-3",
+      speaker: "أ. عبدالعزيز السبيعي",
+      role: "مدير المبيعات",
+      text: "لدينا فرصة بيع نشطة تتطلب تنسيقاً سريعاً بين الشبكات والصيانة وتجهيز العرض المالي.",
+      time: "قبل دقيقتين",
+    },
+  ]);
 
-  // محاكاة حركة الموظفين الحية داخل المقر كل 3.5 ثوانٍ
+  const selectedExpert =
+    experts.find((e) => e.id === selectedExpertId) || experts[0];
+
+  const baseSales = experts.reduce((sum, e) => sum + e.salesContribution, 0);
+  const totalSalesSar = baseSales + extraSalesSar;
+
+  // توليد مهمة تلقائية وحركة الوكلاء بين الأقسام وغرفة الاجتماعات
   useEffect(() => {
-    if (!isSimulating) return;
+    if (!simulationActive) return;
 
-    const timer = setInterval(() => {
-      setAgents((prev) => {
-        const randomIndex = Math.floor(Math.random() * prev.length);
-        return prev.map((agent, idx) => {
-          if (idx !== randomIndex) return agent;
+    const interval = setInterval(() => {
+      setExperts((prev) => {
+        const idxA = Math.floor(Math.random() * prev.length);
+        let idxB = Math.floor(Math.random() * prev.length);
+        if (idxB === idxA) idxB = (idxA + 1) % prev.length;
 
-          const modes = [
-            {
-              x: agent.deskX,
-              y: agent.deskY,
-              activity: "يعمل على مكتبه الأساسي",
-              bubble: "أنجز المهمة الحالية...",
-            },
-            {
-              x: 46 + (idx % 3) * 4,
-              y: 48 + (idx % 2) * 5,
-              activity: "في نقاش سريع عند طاولة الاجتماعات",
-              bubble: "ننسق الخطوة التالية!",
-            },
-            {
-              x: 50 + (idx - 2) * 3,
-              y: 26,
-              activity: "قرب مكتب المدير التنفيذي CEO",
-              bubble: "جاهز لاعتماد القرار",
-            },
-          ];
+        const targetA = prev[idxA];
+        const targetB = prev[idxB];
 
-          const pick = modes[Math.floor(Math.random() * modes.length)];
-          setLogs((old) => [
-            `${agent.name}: ${pick.activity}`,
-            ...old.slice(0, 5),
+        // نقاش تلقائي بين خبيرين
+        setDiscussions((old) => [
+          {
+            id: `disc-${Date.now()}`,
+            speaker: targetA.name,
+            role: targetA.department,
+            text: `أنسق مع ${targetB.name} بخصوص (${targetA.currentWork}) لتسريع المخرجات.`,
+            time: "الآن",
+          },
+          ...old.slice(0, 7),
+        ]);
+
+        // توليد مهمة تلقائية من حين لآخر وتحديث المبيعات
+        if (Math.random() > 0.45) {
+          const tpl =
+            generatedTaskTemplates[
+              Math.floor(Math.random() * generatedTaskTemplates.length)
+            ];
+          setTasks((oldTasks) => [
+            {
+              id: `auto-${Date.now()}`,
+              title: tpl.title,
+              ownerName: tpl.ownerName,
+              department: tpl.department,
+              budgetSar: tpl.budgetSar,
+              status: "جاري التنفيذ",
+            },
+            ...oldTasks.slice(0, 8),
           ]);
+          setExtraSalesSar((s) => s + 15000);
+        }
 
-          return {
-            ...agent,
-            x: pick.x,
-            y: pick.y,
-            activity: pick.activity,
-            bubble: pick.bubble,
-          };
+        return prev.map((agent, index) => {
+          if (index === idxA) {
+            const goMeeting = Math.random() > 0.45;
+            return {
+              ...agent,
+              x: goMeeting ? 44 + (index % 4) * 4 : agent.deskX,
+              y: goMeeting ? 47 + (index % 3) * 4 : agent.deskY,
+              status: goMeeting ? "في اجتماع" : "يعمل بتركيز",
+              bubble: goMeeting
+                ? `أناقش ${targetB.name.split(" ")[1]} في الاجتماع`
+                : "أنجز المهمة في قسمي",
+            };
+          }
+          if (index === idxB) {
+            return {
+              ...agent,
+              x: 46 + (index % 4) * 4,
+              y: 49 + (index % 3) * 4,
+              status: "يناقش توصية",
+              bubble: "أقدم توصيتي للمجموعة",
+            };
+          }
+          return agent;
         });
       });
-    }, 3500);
+    }, 4200);
 
-    return () => clearInterval(timer);
-  }, [isSimulating]);
+    return () => clearInterval(interval);
+  }, [simulationActive]);
 
-  // استدعاء جميع الموظفين لطاولة الاجتماعات
-  const callAllHandsMeeting = () => {
-    setIsSimulating(false);
-    setAgents((prev) =>
-      prev.map((a, i) => ({
-        ...a,
-        x: 38 + i * 6,
-        y: 50 + (i % 2 === 0 ? -4 : 4),
-        activity: "في اجتماع طارئ مع المدير التنفيذي",
-        bubble: "حاضر سيدي CEO!",
+  const conveneBoardMeeting = () => {
+    setSimulationActive(false);
+    setExperts((prev) =>
+      prev.map((agent, idx) => ({
+        ...agent,
+        x: 38 + (idx % 5) * 6,
+        y: 45 + Math.floor(idx / 5) * 7,
+        status: "في اجتماع",
+        bubble: "حاضر في غرفة الاجتماعات",
       }))
     );
-    setLogs((old) => [
-      "المدير التنفيذي (وسام) دعا جميع الوكلاء إلى طاولة الاجتماعات المركزية.",
-      ...old.slice(0, 5),
+    setDiscussions((old) => [
+      {
+        id: `meet-${Date.now()}`,
+        speaker: "وسام النغم (الرئيس التنفيذي)",
+        role: "مجلس الإدارة",
+        text: "تم استدعاء جميع الخبراء والمستشارين إلى غرفة الاجتماعات الرئيسية لمراجعة الأداء والفرص.",
+        time: "الآن",
+      },
+      ...old.slice(0, 7),
     ]);
   };
 
-  // إعادة الجميع لمكاتبهم
-  const backToDesks = () => {
-    setAgents((prev) =>
-      prev.map((a) => ({
-        ...a,
-        x: a.deskX,
-        y: a.deskY,
-        activity: "عاد إلى مكتبه لمواصلة التنفيذ",
-        bubble: "عدت للمكتب، جاري العمل",
+  const deployToDepartments = () => {
+    setExperts((prev) =>
+      prev.map((agent) => ({
+        ...agent,
+        x: agent.deskX,
+        y: agent.deskY,
+        status: "يعمل بتركيز",
+        bubble: "أواصل التنفيذ في مكتبي",
       }))
     );
-    setIsSimulating(true);
-    setLogs((old) => [
-      "عاد جميع الموظفين إلى مكاتبهم واستؤنفت الحركة التلقائية.",
-      ...old.slice(0, 5),
-    ]);
+    setSimulationActive(true);
   };
 
-  // إرسال أمر مباشر لموظف يتحرك نحوك
-  const handleSendOrder = (e: React.FormEvent) => {
+  const handleCeoCommand = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim()) return;
-    const text = message.trim();
+    if (!ceoDirective.trim()) return;
+    const text = ceoDirective.trim();
 
-    setAgents((prev) =>
-      prev.map((a) =>
-        a.id === selectedAgent.id
-          ? {
-              ...a,
-              x: 50,
-              y: 25,
-              activity: `ينفذ توجيه CEO: ${text}`,
-              bubble: `تم الاستلام: "${text.slice(0, 22)}..."`,
-            }
-          : a
-      )
+    setActiveProjectsCount((c) => c + 1);
+    setExtraSalesSar((s) => s + 45000);
+
+    // تحريك خبيرين نحو غرفة الاجتماعات لمناقشة توجيه الرئيس التنفيذي
+    setExperts((prev) =>
+      prev.map((agent, idx) => {
+        if (agent.id === selectedExpert.id || idx === 0) {
+          return {
+            ...agent,
+            x: 47 + idx * 5,
+            y: 48,
+            status: "في اجتماع",
+            bubble: `أبدأ تنفيذ: ${text.slice(0, 18)}...`,
+            currentWork: `تنفيذ توجيه وسام النغم: ${text}`,
+          };
+        }
+        return agent;
+      })
     );
 
-    setLogs((old) => [
-      `توجيه مباشر إلى ${selectedAgent.name}: "${text}"`,
-      ...old.slice(0, 5),
+    setTasks((prev) => [
+      {
+        id: `ceo-${Date.now()}`,
+        title: `توجيه الرئيس التنفيذي: ${text}`,
+        ownerName: selectedExpert.name,
+        department: selectedExpert.department,
+        budgetSar: 120000,
+        status: "جاري التنفيذ",
+      },
+      ...prev.slice(0, 8),
     ]);
-    setMessage("");
+
+    setDiscussions((prev) => [
+      {
+        id: `ceo-msg-${Date.now()}`,
+        speaker: "وسام النغم (الرئيس التنفيذي)",
+        role: "صاحب القرار النهائي",
+        text: `توجيه رسمي إلى ${selectedExpert.name} والفريق: "${text}"`,
+        time: "الآن",
+      },
+      {
+        id: `ceo-rep-${Date.now()}`,
+        speaker: selectedExpert.name,
+        role: selectedExpert.title,
+        text: `تم استلام التوجيه وسنبدأ التنسيق الفوري ضمن (${selectedExpert.department}).`,
+        time: "الآن",
+      },
+      ...prev.slice(0, 6),
+    ]);
+
+    setCeoDirective("");
+  };
+
+  const approveTask = (id: string) => {
+    setTasks((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, status: "معتمد" } : t))
+    );
+    setExtraSalesSar((s) => s + 25000);
   };
 
   return (
-    <div dir="rtl" className="min-h-screen bg-zinc-950 text-zinc-100">
-      {/* الشريط العلوي */}
-      <header className="border-b border-zinc-800 bg-zinc-900/80 backdrop-blur">
+    <div dir="rtl" className="min-h-screen bg-[#07090d] text-zinc-100">
+      {/* شريط المقر العلوي */}
+      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#07090d]/90 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div>
-            <h1 className="text-lg font-bold text-white">
-              المقر الرقمي التفاعلي — مؤسسة وسام النغم القابضة
-            </h1>
-            <p className="text-xs text-zinc-400">
-              بث حي لحركة الموظفين والوكلاء المساعدين داخل المكتب • 0534999409
+            <div className="flex items-center gap-2">
+              <span className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-300">
+                WISSAM NEXUS HQ
+              </span>
+              <h1 className="text-lg font-extrabold text-white">
+                مؤسسة وسام النغم القابضة — المقر الرقمي التفاعلي
+              </h1>
+            </div>
+            <p className="mt-1 text-xs text-zinc-400">
+              الرئيس التنفيذي: <strong className="text-amber-300">وسام النغم</strong> • 15 شخصية قيادية واستشارية حية
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
-              onClick={callAllHandsMeeting}
-              className="rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-bold text-zinc-950 transition hover:bg-amber-300"
+              onClick={conveneBoardMeeting}
+              className="rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-zinc-950 transition hover:bg-amber-300"
             >
-              اجتماع عاجل للجميع
+              اجتماع غرفة الاجتماعات
             </button>
             <button
-              onClick={backToDesks}
-              className="rounded-xl border border-zinc-700 bg-zinc-800 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-zinc-700"
+              onClick={deployToDepartments}
+              className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
             >
-              عودة للمكاتب
+              توزيع على الأقسام
+            </button>
+            <button
+              onClick={() => setSimulationActive((s) => !s)}
+              className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20"
+            >
+              {simulationActive ? "● المحاكاة تعمل" : "▶ تشغيل المحاكاة"}
             </button>
             <Link
               href="/"
-              className="rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-bold text-zinc-950 transition hover:bg-emerald-400"
+              className="rounded-xl border border-white/15 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:bg-zinc-800"
             >
-              لوحة التحكم ←
+              الرئيسية ←
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-7xl gap-6 px-6 py-6 lg:grid-cols-12">
-        {/* ساحة المكتب الحية (8 أعمدة) */}
-        <section className="space-y-4 lg:col-span-8">
-          <div className="relative h-[520px] w-full overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900/70 shadow-2xl">
-            {/* أرضية هندسية للمكتب */}
-            <div
-              className="pointer-events-none absolute inset-0 opacity-20"
-              style={{
-                backgroundImage:
-                  "linear-gradient(to right, #27272a 1px, transparent 1px), linear-gradient(to bottom, #27272a 1px, transparent 1px)",
-                backgroundSize: "40px 40px",
-              }}
-            />
-
-            {/* المكاتب والمناطق الثابتة */}
-            {zones.map((zone) => (
-              <div
-                key={zone.name}
-                style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
-                className={`-translate-x-1/2 -translate-y-1/2 absolute rounded-2xl border px-4 py-3 text-center shadow-md ${zone.style}`}
-              >
-                <span className="block text-[11px] font-bold">{zone.name}</span>
-              </div>
-            ))}
-
-            {/* الموظفون المتحركون */}
-            {agents.map((agent) => {
-              const isSelected = agent.id === selectedAgent.id;
-              return (
-                <button
-                  key={agent.id}
-                  type="button"
-                  onClick={() => setSelectedId(agent.id)}
-                  style={{
-                    left: `${agent.x}%`,
-                    top: `${agent.y}%`,
-                  }}
-                  className="group absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-1000 ease-in-out focus:outline-none"
-                >
-                  {/* فقاعة الكلام فوق الموظف */}
-                  <div className="mb-1.5 whitespace-nowrap rounded-full border border-zinc-700 bg-zinc-950/95 px-2.5 py-0.5 text-[10px] text-zinc-200 shadow">
-                    {agent.bubble}
-                  </div>
-
-                  {/* شخصية الموظف */}
-                  <div
-                    className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 font-mono text-xs font-extrabold shadow-lg transition-transform group-hover:scale-110 ${
-                      agent.color
-                    } ${isSelected ? "ring-4 ring-white/40 scale-110" : ""}`}
-                  >
-                    {agent.badge}
-                  </div>
-
-                  {/* اسم الموظف */}
-                  <span className="mt-1 block whitespace-nowrap rounded-md bg-zinc-950/90 px-2 py-0.5 text-[11px] font-bold text-white">
-                    {agent.name}
-                  </span>
-                </button>
-              );
-            })}
+      <main className="mx-auto max-w-7xl space-y-6 px-6 py-6">
+        {/* إحصائيات مباشرة للمشاريع والمبيعات والوكلاء */}
+        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
+            <p className="text-xs text-zinc-400">إجمالي المبيعات والفرص المحققة</p>
+            <p className="mt-1.5 font-mono text-2xl font-extrabold text-emerald-400">
+              {totalSalesSar.toLocaleString("ar-SA")} ر.س
+            </p>
+            <p className="mt-1 text-[11px] text-zinc-500">
+              يتحدث تلقائياً مع إنجاز المهام والمشاريع
+            </p>
           </div>
 
-          {/* شريط حركة المكتب المباشر */}
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-xs font-bold text-emerald-400">
-                ● سجل الحركة المباشر داخل المقر
-              </h2>
-              <button
-                onClick={() => setIsSimulating((s) => !s)}
-                className="text-xs text-zinc-400 hover:text-white"
-              >
-                {isSimulating ? "إيقاف الحركة مؤقتاً" : "تشغيل الحركة التلقائية"}
-              </button>
-            </div>
-            <div className="space-y-1.5">
-              {logs.map((item, i) => (
-                <p
-                  key={i}
-                  className="rounded-lg bg-zinc-950/70 px-3 py-1.5 text-xs text-zinc-300"
-                >
-                  {item}
-                </p>
-              ))}
-            </div>
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
+            <p className="text-xs text-zinc-400">المشاريع النشطة في المؤسسة</p>
+            <p className="mt-1.5 text-2xl font-extrabold text-amber-300">
+              {activeProjectsCount} مشاريع
+            </p>
+            <p className="mt-1 text-[11px] text-zinc-500">
+              موزعة على 7 قطاعات واستشارات
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
+            <p className="text-xs text-zinc-400">الخبراء والمستشارون في الخدمة</p>
+            <p className="mt-1.5 text-2xl font-extrabold text-white">
+              {experts.length} خبراء AI
+            </p>
+            <p className="mt-1 text-[11px] text-zinc-500">
+              في اجتماع: {experts.filter((e) => e.status === "في اجتماع").length} • يعملون:{" "}
+              {experts.filter((e) => e.status !== "في اجتماع").length}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
+            <p className="text-xs text-zinc-400">المهام المولدة تلقائياً</p>
+            <p className="mt-1.5 text-2xl font-extrabold text-sky-300">
+              {tasks.length} مهام
+            </p>
+            <p className="mt-1 text-[11px] text-zinc-500">
+              بانتظار اعتماد وسام النغم:{" "}
+              {tasks.filter((t) => t.status === "بانتظار وسام النغم").length}
+            </p>
           </div>
         </section>
 
-        {/* لوحة التحكم بالموظف المختار (4 أعمدة) */}
-        <aside className="flex flex-col justify-between rounded-3xl border border-zinc-800 bg-zinc-900/70 p-5 lg:col-span-4">
-          <div className="space-y-4">
-            <div className="border-b border-zinc-800 pb-4">
-              <span className="font-mono text-xs text-emerald-400">
-                AGENT INSPECTOR
-              </span>
-              <h2 className="mt-1 text-lg font-bold text-white">
-                {selectedAgent.name}
-              </h2>
-              <p className="text-xs text-zinc-400">
-                {selectedAgent.role} • {selectedAgent.department}
-              </p>
-            </div>
+        {/* ساحة المقر وغرفة الاجتماعات + ملف الخبير الاستشاري */}
+        <section className="grid gap-6 lg:grid-cols-12">
+          {/* خريطة المقر وغرفة الاجتماعات الحية (8 أعمدة) */}
+          <div className="space-y-4 lg:col-span-8">
+            <div className="relative h-[560px] w-full overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/70 shadow-2xl">
+              <div
+                className="pointer-events-none absolute inset-0 opacity-15"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(to right, #3f3f46 1px, transparent 1px), linear-gradient(to bottom, #3f3f46 1px, transparent 1px)",
+                  backgroundSize: "36px 36px",
+                }}
+              />
 
-            <div className="space-y-2 rounded-2xl border border-zinc-800 bg-zinc-950/70 p-4 text-xs">
-              <p className="text-zinc-400">
-                الحالة الآن:{" "}
-                <span className="font-semibold text-emerald-400">
-                  {selectedAgent.activity}
-                </span>
-              </p>
-              <p className="text-zinc-400">
-                النشاط المرتبط:{" "}
-                <span className="font-mono text-zinc-200">
-                  {selectedAgent.sectorCode}
-                </span>
-              </p>
-            </div>
+              {/* مناطق الأقسام وغرفة الاجتماعات */}
+              {sectorZones.map((zone) => (
+                <div
+                  key={zone.label}
+                  style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
+                  className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-2xl border px-3.5 py-2 text-center backdrop-blur-sm ${zone.tone}`}
+                >
+                  <span className="text-[11px] font-bold">{zone.label}</span>
+                </div>
+              ))}
 
-            {/* اختيار سريع لأي موظف */}
-            <div>
-              <p className="mb-2 text-xs text-zinc-400">اختر موظفاً لمتابعته:</p>
-              <div className="flex flex-wrap gap-2">
-                {agents.map((a) => (
+              {/* طاولة غرفة الاجتماعات المركزية */}
+              <div
+                style={{ left: "50%", top: "51%" }}
+                className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 h-24 w-56 rounded-full border-2 border-amber-400/50 bg-amber-500/10 flex items-center justify-center shadow-inner"
+              >
+                <span className="font-mono text-[10px] font-bold text-amber-200">
+                  BOARDROOM • غرفة الاجتماعات
+                </span>
+              </div>
+
+              {/* الشخصيات الاستشارية المتحركة */}
+              {experts.map((expert) => {
+                const isSelected = expert.id === selectedExpert.id;
+                return (
                   <button
-                    key={a.id}
-                    onClick={() => setSelectedId(a.id)}
-                    className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
-                      a.id === selectedAgent.id
-                        ? "bg-emerald-500 text-zinc-950"
-                        : "bg-zinc-950 text-zinc-300 border border-zinc-800 hover:border-zinc-700"
-                    }`}
+                    key={expert.id}
+                    type="button"
+                    onClick={() => setSelectedExpertId(expert.id)}
+                    style={{ left: `${expert.x}%`, top: `${expert.y}%` }}
+                    className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-1000 ease-in-out focus:outline-none"
                   >
-                    {a.name}
+                    <div className="mb-1 max-w-[140px] truncate rounded-full border border-white/15 bg-zinc-950/95 px-2 py-0.5 text-[10px] text-zinc-200 shadow">
+                      {expert.bubble}
+                    </div>
+                    <div
+                      className={`mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 text-[11px] font-black shadow-lg transition-transform group-hover:scale-110 ${
+                        expert.badgeClass
+                      } ${isSelected ? "ring-4 ring-white/50 scale-110" : ""}`}
+                    >
+                      {expert.badge}
+                    </div>
+                    <span className="mt-1 block whitespace-nowrap rounded-md bg-zinc-950/90 px-2 py-0.5 text-[10px] font-bold text-white">
+                      {expert.name}
+                    </span>
                   </button>
+                );
+              })}
+            </div>
+
+            {/* غرفة الاجتماعات والنقاشات الحية بين الخبراء */}
+            <div className="rounded-3xl border border-white/10 bg-zinc-900/60 p-5">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-sm font-extrabold text-amber-300">
+                  غرفة الاجتماعات والنقاشات الحية بين المستشارين
+                </h2>
+                <span className="text-xs text-zinc-400">
+                  حوارات وتوصيات فورية
+                </span>
+              </div>
+              <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+                {discussions.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className="rounded-2xl border border-white/5 bg-black/40 p-3 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-white">
+                        {msg.speaker}{" "}
+                        <span className="font-normal text-amber-300/80">
+                          • {msg.role}
+                        </span>
+                      </span>
+                      <span className="font-mono text-[10px] text-zinc-500">
+                        {msg.time}
+                      </span>
+                    </div>
+                    <p className="mt-1 leading-relaxed text-zinc-300">
+                      {msg.text}
+                    </p>
+                  </div>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* توجيه مباشر للموظف */}
-          <form onSubmit={handleSendOrder} className="mt-6 space-y-2.5">
-            <label className="block text-xs font-semibold text-zinc-300">
-              استدعاء وتوجيه {selectedAgent.name}:
-            </label>
-            <input
-              type="text"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="اكتب مهمتك وسيتحرك الموظف نحو مكتبك..."
-              className="w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
-            />
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-emerald-500 py-2.5 text-xs font-bold text-zinc-950 transition hover:bg-emerald-400"
+          {/* بطاقة الخبير المختار + توجيه الرئيس التنفيذي (4 أعمدة) */}
+          <aside className="flex flex-col justify-between space-y-5 rounded-3xl border border-white/10 bg-zinc-900/70 p-5 lg:col-span-4">
+            <div className="space-y-4">
+              <div className="border-b border-white/10 pb-4">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[11px] text-amber-300">
+                    CONSULTANT PROFILE
+                  </span>
+                  <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                    {selectedExpert.status}
+                  </span>
+                </div>
+                <h2 className="mt-2 text-xl font-extrabold text-white">
+                  {selectedExpert.name}
+                </h2>
+                <p className="text-xs font-semibold text-amber-200/90">
+                  {selectedExpert.title}
+                </p>
+                <p className="mt-0.5 text-xs text-zinc-400">
+                  {selectedExpert.department}
+                </p>
+              </div>
+
+              <div className="space-y-2.5 rounded-2xl border border-white/10 bg-black/40 p-4 text-xs">
+                <p>
+                  <span className="text-zinc-500">مجال الخبرة: </span>
+                  <span className="text-zinc-100">{selectedExpert.expertise}</span>
+                </p>
+                <p>
+                  <span className="text-zinc-500">أسلوب العمل: </span>
+                  <span className="text-zinc-300">{selectedExpert.style}</span>
+                </p>
+                <p>
+                  <span className="text-zinc-500">العمل الجاري الآن: </span>
+                  <span className="text-emerald-300">
+                    {selectedExpert.currentWork}
+                  </span>
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-amber-400/25 bg-amber-400/5 p-4 text-xs">
+                <p className="font-bold text-amber-300">
+                  توصية مستقلة للرئيس التنفيذي:
+                </p>
+                <p className="mt-1 leading-relaxed text-zinc-200">
+                  “{selectedExpert.lastRecommendation}”
+                </p>
+              </div>
+            </div>
+
+            {/* إرسال أمر من وسام النغم */}
+            <form
+              onSubmit={handleCeoCommand}
+              className="space-y-2.5 border-t border-white/10 pt-4"
             >
-              إرسال التوجيه الفوري
-            </button>
-          </form>
-        </aside>
-      </main>
-    </div>
-  );
-}
+              <label className="block text-xs font-bold text-white">
+                توجيه من وسام النغم إلى {selectedExpert.name}:
+              </label>
+              <input
+                type="text"
+                value={ceoDirective}
+                onChange={(e) => setCeoDirective(e.target.value)}
+                placeholder="مثال: جهز خطة إطلاق وعرض مالي لهذا النشاط..."
+                className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-amber-400 focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="w-full rounded-xl bg-amber-400 py-2.5 text-xs font-extrabold text-zinc-950 transition hover:bg-amber-300"
+              >
+                إصدار التوجيه وتوليد المهمة
+              </button>
+            </form>
+          </aside>
+        </section>
+
+        {/* سجل المهام المولدة تلق
