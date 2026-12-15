@@ -3,661 +3,683 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
-type ExpertStatus = "في اجتماع" | "يعمل بتركيز" | "يراجع تقريراً" | "يناقش توصية";
+type MemberState = "في اجتماع" | "يعمل على مهمة" | "يراجع ملفاً" | "يناقش فكرة";
 
-type ExpertAgent = {
+type TeamMember = {
   id: string;
   name: string;
-  title: string;
+  role: string;
   department: string;
-  expertise: string;
-  style: string;
+  focus: string;
+  deliverableType: string;
   badge: string;
   badgeClass: string;
-  status: ExpertStatus;
+  state: MemberState;
   deskX: number;
   deskY: number;
   x: number;
   y: number;
-  currentWork: string;
+  activeTask: string;
   bubble: string;
-  lastRecommendation: string;
-  salesContribution: number;
+  latestOutput: string;
+  dealValueSar: number;
 };
 
-type AutoTask = {
+type WorkItem = {
   id: string;
   title: string;
-  ownerName: string;
+  owner: string;
   department: string;
-  budgetSar: number;
-  status: "جاري التنفيذ" | "بانتظار وسام النغم" | "معتمد";
+  summary: string;
+  valueSar: number;
+  status: "بانتظار وسام النغم" | "قيد التنفيذ" | "معتمد";
 };
 
-type DiscussionMsg = {
+type RoomNote = {
   id: string;
-  speaker: string;
-  role: string;
-  text: string;
-  time: string;
+  from: string;
+  area: string;
+  message: string;
+  when: string;
 };
 
-const initialExperts: ExpertAgent[] = [
+const initialTeam: TeamMember[] = [
   {
     id: "khaled",
-    name: "د. خالد العتيبي",
-    title: "الرئيس التنفيذي للعمليات (COO)",
-    department: "الإدارة التنفيذية",
-    expertise: "إدارة المشاريع والتحول الرقمي",
-    style: "حازم ومنظم، يربط كل خطوة بمؤشرات الإنجاز والجدول الزمني",
-    badge: "خ.ع",
+    name: "خالد",
+    role: "مدير العمليات والمشاريع",
+    department: "الإدارة والعمليات",
+    focus: "تحويل التوجيهات إلى خطوات وجداول تنفيذ واضحة",
+    deliverableType: "خطة عمل وتشغيل",
+    badge: "خ",
     badgeClass: "bg-sky-400 text-zinc-950 border-sky-200",
-    status: "في اجتماع",
+    state: "في اجتماع",
     deskX: 34,
     deskY: 22,
     x: 45,
     y: 48,
-    currentWork: "إدارة اجتماع تشغيل المشاريع وتوزيع المهام على القطاعات",
-    bubble: "نراجع خطة التشغيل الآن",
-    lastRecommendation:
-      "البدء بمشروع مدمج يجمع الذكاء الاصطناعي وتكامل الأنظمة لعملاء الشركات.",
-    salesContribution: 185000,
+    activeTask: "ترتيب أولويات التنفيذ بين التسويق والتقنية والمبيعات",
+    bubble: "نحدد أولويات التنفيذ",
+    latestOutput:
+      "تقسيم الإطلاق إلى 3 مراحل: تجهيز العرض، إطلاق الحملة التسويقية، ثم المتابعة والبيع.",
+    dealValueSar: 185000,
   },
   {
     id: "noura",
-    name: "د. نورة الشمري",
-    title: "المستشار الاستراتيجي",
-    department: "الإدارة التنفيذية",
-    expertise: "استراتيجيات الأعمال والنمو",
-    style: "تحليلية استشرافية، تقيس الفرص طويلة المدى وتوازن المخاطر",
-    badge: "ن.ش",
+    name: "نورة",
+    role: "مستشارة النمو والخطط",
+    department: "الإدارة والعمليات",
+    focus: "تحديد الشرائح المستهدفة ونماذج الاشتراك والعقود",
+    deliverableType: "خطة نمو وعروض",
+    badge: "ن",
     badgeClass: "bg-indigo-400 text-zinc-950 border-indigo-200",
-    status: "يناقش توصية",
+    state: "يناقش فكرة",
     deskX: 66,
     deskY: 22,
     x: 54,
     y: 48,
-    currentWork: "صياغة التوصيات الاستراتيجية لتوسع مؤسسة وسام النغم القابضة",
-    bubble: "أوصي بالتركيز على العقود المتكررة",
-    lastRecommendation:
-      "تأسيس باقات سنوية للصيانة والاستضافة السحابية لضمان استقرار الإيرادات.",
-    salesContribution: 140000,
+    activeTask: "بناء باقات خدمات شهرية وسنوية لعملاء الشركات",
+    bubble: "فكرة باقة اشتراك سنوية",
+    latestOutput:
+      "طرح باقة تأسيسية للشركات تشمل التجهيز والدعم الفني، تليها باقة تشغيل شهرية ثابتة.",
+    dealValueSar: 140000,
   },
   {
     id: "abdullah",
-    name: "م. عبدالله المطيري",
-    title: "كبير مستشاري الذكاء الاصطناعي",
+    name: "عبدالله",
+    role: "مطور حلول وأتمتة الذكاء الاصطناعي",
     department: "التقنية والذكاء الاصطناعي",
-    expertise: "تخطيط الحلول الذكية ووكلاء AI Agents",
-    style: "عملي ومعماري، يحول الأهداف التجارية إلى مسارات عمل ذكية",
-    badge: "ع.م",
+    focus: "بناء أدوات ووكلاء ذكاء اصطناعي تخدم العملاء وتسرّع العمل",
+    deliverableType: "تصور حل ذكي وأتمتة",
+    badge: "ع",
     badgeClass: "bg-emerald-400 text-zinc-950 border-emerald-200",
-    status: "يعمل بتركيز",
+    state: "يعمل على مهمة",
     deskX: 16,
     deskY: 42,
     x: 16,
     y: 42,
-    currentWork: "تصميم وكلاء ذكاء اصطناعي لأتمتة عمليات العملاء والتحليلات",
-    bubble: "أبني نموذج الوكيل الذكي",
-    lastRecommendation:
-      "تخصيص وكيل ذكي لكل قطاع لرفع سرعة الاستجابة وتقليل الجهد التشغيلي.",
-    salesContribution: 210000,
+    activeTask: "تجهيز مساعد ذكي يرد على استفسارات العملاء ويجمع بيانات الطلب",
+    bubble: "أجهز تدفق الأتمتة للعملاء",
+    latestOutput:
+      "ربط نموذج استقبال طلبات العملاء بأتمتة تلخيص المتطلبات وإرسالها لفريق المبيعات فوراً.",
+    dealValueSar: 210000,
   },
   {
     id: "turki",
-    name: "م. تركي الحربي",
-    title: "كبير مهندسي البرمجيات",
+    name: "تركي",
+    role: "مهندس أنظمة وتطبيقات",
     department: "التقنية والذكاء الاصطناعي",
-    expertise: "تطوير الأنظمة والتطبيقات والواجهات",
-    style: "دقيق وهندسي، يركز على قابلية التوسع وجودة الكود والواجهة",
-    badge: "ت.ح",
+    focus: "بناء المواقع والأنظمة وربط الخدمات البرمجية",
+    deliverableType: "مواصفات تنفيذ وبناء",
+    badge: "ت",
     badgeClass: "bg-teal-400 text-zinc-950 border-teal-200",
-    status: "يعمل بتركيز",
+    state: "يعمل على مهمة",
     deskX: 16,
     deskY: 62,
     x: 16,
     y: 62,
-    currentWork: "تطوير البنية البرمجية والتطبيقات ومنصات تكامل الأنظمة",
-    bubble: "أختبر واجهات الربط البرمجي",
-    lastRecommendation:
-      "اعتماد معمارية معيارية تتيح إطلاق التطبيقات والأنظمة بسرعة أعلى.",
-    salesContribution: 165000,
+    activeTask: "هيكلة صفحات الخدمة ونماذج استقبال العملاء بدون تعقيد",
+    bubble: "أضبط مسارات الصفحات والربط",
+    latestOutput:
+      "جعل صفحة الهبوط تركز على عرض الخدمة بوضوح وزر تواصل أو طلب عرض سعر مباشر.",
+    dealValueSar: 165000,
   },
   {
     id: "reem",
-    name: "د. ريم القحطاني",
-    title: "خبيرة علوم البيانات والبيانات الضخمة",
+    name: "ريم",
+    role: "محللة بيانات وسوق",
     department: "التقنية والذكاء الاصطناعي",
-    expertise: "التحليلات والتنبؤات والبيانات الضخمة",
-    style: "مبنية على الأرقام، لا تقبل قراراً دون مؤشرات ونتائج قياس",
-    badge: "ر.ق",
+    focus: "قراءة سلوك العملاء وتحديد أكثر الخدمات طلباً",
+    deliverableType: "تحليل سوق ومؤشرات",
+    badge: "ر",
     badgeClass: "bg-cyan-400 text-zinc-950 border-cyan-200",
-    status: "يراجع تقريراً",
+    state: "يراجع ملفاً",
     deskX: 16,
     deskY: 82,
     x: 16,
     y: 82,
-    currentWork: "تحليل بيانات السوق والتنبؤ بمعدلات الطلب والربحية",
-    bubble: "المؤشرات تشير لنمو قوي",
-    lastRecommendation:
-      "تفعيل لوحات مؤشرات تنبؤية لمتابعة المبيعات والطلب في كل قطاع.",
-    salesContribution: 125000,
+    activeTask: "مقارنة الطلب بين خدمات التقنية، الشبكات، والتوريد التجاري",
+    bubble: "أراجع أرقام الطلب والفرص",
+    latestOutput:
+      "التركيز في الإعلانات على حل مشكلة واضحة (مثل تعطّل الشبكات أو أتمتة المبيعات) يعطي نتائج أعلى.",
+    dealValueSar: 125000,
   },
   {
     id: "fahad",
-    name: "د. فهد الزهراني",
-    title: "كبير مستشاري الأمن السيبراني",
+    name: "فهد",
+    role: "مختص حوكمة وأمن معلومات",
     department: "الأمن السيبراني",
-    expertise: "إدارة المخاطر والحوكمة والامتثال",
-    style: "وقائي وصارم في الحوكمة، يضع الضوابط الأمنية قبل الإطلاق",
-    badge: "ف.ز",
+    focus: "حماية بيانات العملاء وضبط الصلاحيات والنسخ الاحتياطي",
+    deliverableType: "قائمة فحص أمني وحماية",
+    badge: "ف",
     badgeClass: "bg-amber-400 text-zinc-950 border-amber-200",
-    status: "يراجع تقريراً",
+    state: "يراجع ملفاً",
     deskX: 35,
     deskY: 78,
     x: 35,
     y: 78,
-    currentWork: "مراجعة التقرير الأمني وحوكمة البيانات وسياسات الامتثال",
-    bubble: "أدقق الضوابط والمخاطر الأمنية",
-    lastRecommendation:
-      "تطبيق صلاحيات صارمة وتشفير شامل وتدقيق دوري لجميع الأنظمة.",
-    salesContribution: 130000,
+    activeTask: "مراجعة أمان النماذج والبيانات قبل نشر أي خدمة جديدة",
+    bubble: "أفحص أمان البيانات والصلاحيات",
+    latestOutput:
+      "تحديد الحد الأدنى من البيانات المطلوبة في نماذج التواصل وتفعيل النسخ الاحتياطي الدوري.",
+    dealValueSar: 130000,
   },
   {
     id: "sara",
-    name: "م. سارة العنزي",
-    title: "خبيرة اختبار الاختراق والدفاع السيبراني",
+    name: "سارة",
+    role: "مختصة فحص الثغرات والحماية",
     department: "الأمن السيبراني",
-    expertise: "تقييم الثغرات والحماية الاستباقية",
-    style: "هجومية دفاعية، تبحث عن نقاط الضعف قبل أن يستغلها أحد",
-    badge: "س.ع",
+    focus: "اختبار الجاهزية وسد الثغرات قبل التسليم للعملاء",
+    deliverableType: "تقرير فحص ومعالجة",
+    badge: "س",
     badgeClass: "bg-orange-400 text-zinc-950 border-orange-200",
-    status: "يعمل بتركيز",
+    state: "يعمل على مهمة",
     deskX: 46,
     deskY: 84,
     x: 46,
     y: 84,
-    currentWork: "إجراء فحوصات الثغرات ومحاكاة الهجمات لحماية المنصات",
-    bubble: "أفحص الثغرات وأرفع الحصانة",
-    lastRecommendation:
-      "إجراء اختبارات اختراق دورية قبل تسليم أي مشروع تقني للعملاء.",
-    salesContribution: 95000,
+    activeTask: "فحص نقاط الدخول والتأكد من عدم تسرب مفاتيح أو إعدادات",
+    bubble: "أختبر الجاهزية والثغرات",
+    latestOutput:
+      "التحقق من صلاحيات الوصول وعزل إعدادات البيئة التشغيلية قبل إطلاق أي حملة أو منتج.",
+    dealValueSar: 95000,
   },
   {
     id: "mohammed",
-    name: "م. محمد الدوسري",
-    title: "كبير مهندسي الشبكات",
+    name: "محمد",
+    role: "مهندس شبكات وتمديدات",
     department: "الشبكات والبنية التحتية",
-    expertise: "البنية التحتية والاتصالات وتمديد الشبكات",
-    style: "ميداني ومنهجي، يضمن استقرار الاتصال وتكامل التمديدات",
-    badge: "م.د",
+    focus: "تجهيز الشبكات والاتصالات والبنية الميدانية للمواقع",
+    deliverableType: "مخطط شبكة وتنفيذ ميداني",
+    badge: "م",
     badgeClass: "bg-lime-400 text-zinc-950 border-lime-200",
-    status: "يعمل بتركيز",
+    state: "يعمل على مهمة",
     deskX: 60,
     deskY: 84,
     x: 60,
     y: 84,
-    currentWork: "تخطيط شبكات الاتصالات والحواسيب والبنية التحتية للمواقع",
-    bubble: "أضبط مسارات الشبكة والاتصال",
-    lastRecommendation:
-      "توحيد معايير التمديد والشبكات لتقليل الأعطال ورفع الكفاءة.",
-    salesContribution: 155000,
+    activeTask: "تجهيز عرض فني لتمديد الشبكات والاتصالات للمكاتب والمنشآت",
+    bubble: "أجهز مخطط الشبكة والتمديد",
+    latestOutput:
+      "تقديم عرض واضح يشمل الكابلات، نقاط التوزيع، واختبار السرعة والاستقرار بعد التركيب.",
+    dealValueSar: 155000,
   },
   {
     id: "faisal",
-    name: "م. فيصل الرشيدي",
-    title: "خبير الخوادم والحوسبة السحابية",
+    name: "فيصل",
+    role: "مختص خوادم واستضافة سحابية",
     department: "الشبكات والبنية التحتية",
-    expertise: "الخوادم والاستضافة وبيئات السحابة",
-    style: "موثوق وعالي الجاهزية، يركز على الاستمرارية والنسخ الاحتياطي",
-    badge: "ف.ر",
+    focus: "تشغيل المواقع والأنظمة السحابية واستقرارها",
+    deliverableType: "إعداد استضافة واستمرارية",
+    badge: "ص",
     badgeClass: "bg-emerald-300 text-zinc-950 border-emerald-100",
-    status: "يناقش توصية",
+    state: "يناقش فكرة",
     deskX: 72,
     deskY: 80,
     x: 72,
     y: 80,
-    currentWork: "تهيئة بيئات الاستضافة والخوادم السحابية والنسخ الاحتياطي",
-    bubble: "الجاهزية السحابية 99.98%",
-    lastRecommendation:
-      "تفعيل النسخ الاحتياطي التلقائي متعدد المناطق للمشاريع الحرجة.",
-    salesContribution: 120000,
+    activeTask: "ضبط سرعة الاستجابة والاستضافة للحملات التسويقية",
+    bubble: "أضمن جاهزية الاستضافة للضغط",
+    latestOutput:
+      "تجهيز بيئة استضافة مستقرة مع مراقبة الأداء حتى لا يتأثر الموقع وقت الحملات.",
+    dealValueSar: 120000,
   },
   {
     id: "abdulaziz",
-    name: "أ. عبدالعزيز السبيعي",
-    title: "مدير المبيعات التجارية",
+    name: "عبدالعزيز",
+    role: "مسؤول مبيعات وعروض تجارية",
     department: "التجارة والمبيعات",
-    expertise: "مبيعات الجملة والتجزئة للأجهزة والأنظمة",
-    style: "تجاري ومباشر، يركز على إغلاق الفرص وتحقيق العائد الفوري",
-    badge: "ع.س",
+    focus: "تحويل الاستفسارات إلى عروض أسعار وصفقات فعلية",
+    deliverableType: "عرض سعر وخطاب متابعة",
+    badge: "ز",
     badgeClass: "bg-green-400 text-zinc-950 border-green-200",
-    status: "يعمل بتركيز",
+    state: "يعمل على مهمة",
     deskX: 85,
     deskY: 64,
     x: 85,
     y: 64,
-    currentWork: "متابعة فرصة بيع جديدة وتجهيز عروض الجملة والتجزئة",
-    bubble: "أتابع فرصة بيع واعدة الآن",
-    lastRecommendation:
-      "تقديم عروض مجمعة للأجهزة والشبكات لرفع متوسط قيمة الصفقة.",
-    salesContribution: 290000,
+    activeTask: "صياغة عرض تجاري لتوريد الأجهزة والأنظمة للعملاء الجدد",
+    bubble: "أجهز عرض السعر للعميل",
+    latestOutput:
+      "إعداد عرض سعر منظم يوضح السعر، مدة التسليم، والضمان، مع رسالة متابعة خلال 24 ساعة.",
+    dealValueSar: 290000,
   },
   {
     id: "muneera",
-    name: "أ. منيرة الحربي",
-    title: "مستشار تطوير الأعمال",
+    name: "منيرة",
+    role: "مسؤولة شراكات وعملاء",
     department: "التجارة والمبيعات",
-    expertise: "الشراكات الاستراتيجية وبناء علاقات العملاء",
-    style: "دبلوماسية واستراتيجية، تبني شراكات طويلة الأمد مع الجهات",
-    badge: "م.ح",
+    focus: "التواصل مع العملاء والشركاء وبناء علاقات مستمرة",
+    deliverableType: "قائمة عملاء ورسائل تواصل",
+    badge: "و",
     badgeClass: "bg-fuchsia-400 text-zinc-950 border-fuchsia-200",
-    status: "في اجتماع",
+    state: "في اجتماع",
     deskX: 85,
     deskY: 44,
     x: 56,
     y: 54,
-    currentWork: "تطوير شراكات تجارية ومؤسسية لفتح أسواق جديدة",
-    bubble: "نفتح شراكة استراتيجية جديدة",
-    lastRecommendation:
-      "إبرام اتفاقيات توريد وشراكة مع مزودي الحلول والجهات المستفيدة.",
-    salesContribution: 195000,
+    activeTask: "تجهيز رسالة تعريفية مختصرة للتواصل مع الجهات والشركات",
+    bubble: "أرتب خطة التواصل مع العملاء",
+    latestOutput:
+      "رسالة تعريفية مباشرة توضح كيف نساعد العميل خلال دقائق من القراءة وتنتهي بدعوة لاجتماع قصير.",
+    dealValueSar: 195000,
   },
   {
     id: "sultan",
-    name: "م. سلطان المطيري",
-    title: "كبير خبراء الصيانة التقنية",
+    name: "سلطان",
+    role: "فني صيانة ودعم أجهزة",
     department: "الصيانة والدعم الفني",
-    expertise: "صيانة الحواسيب والطابعات والهواتف والأجهزة",
-    style: "عملي وسريع التشخيص، يحول الأعطال إلى حلول جذرية",
-    badge: "س.م",
+    focus: "صيانة الحواسيب والطابعات والهواتف وتقديم حلول سريعة",
+    deliverableType: "خطوات تشخيص وصيانة",
+    badge: "ط",
     badgeClass: "bg-yellow-400 text-zinc-950 border-yellow-200",
-    status: "يعمل بتركيز",
+    state: "يعمل على مهمة",
     deskX: 85,
     deskY: 26,
     x: 85,
     y: 26,
-    currentWork: "وضع بروتوكول الصيانة الدورية للأجهزة والأنظمة والملحقات",
-    bubble: "أفحص معايير الصيانة وجودتها",
-    lastRecommendation:
-      "إطلاق عقود صيانة وقائية دورية لتقليل توقف أجهزة العملاء.",
-    salesContribution: 110000,
+    activeTask: "تجهيز قائمة فحص وصيانة دورية للأجهزة المكتبية",
+    bubble: "أجهز قائمة فحص الأجهزة",
+    latestOutput:
+      "فحص الحرارة والتخزين والتعريفات والطباعة بشكل دوري يقلل الأعطال المفاجئة في المكاتب.",
+    dealValueSar: 110000,
   },
   {
     id: "nawaf",
-    name: "أ. نواف القحطاني",
-    title: "خبير خدمة العملاء والدعم",
+    name: "نواف",
+    role: "مسؤول خدمة العملاء والبلاغات",
     department: "الصيانة والدعم الفني",
-    expertise: "إدارة البلاغات والتذاكر وتجربة المستفيد",
-    style: "متعاون ومنضبط بالوقت، يتابع رضا العميل حتى إغلاق التذكرة",
-    badge: "ن.ق",
+    focus: "متابعة طلبات العملاء وبلاغات الدعم حتى الإغلاق",
+    deliverableType: "نموذج متابعة وخدمة عملاء",
+    badge: "ق",
     badgeClass: "bg-rose-400 text-zinc-950 border-rose-200",
-    status: "يراجع تقريراً",
+    state: "يراجع ملفاً",
     deskX: 74,
     deskY: 14,
     x: 74,
     y: 14,
-    currentWork: "متابعة مؤشرات خدمة العملاء وسرعة إغلاق البلاغات الفنية",
-    bubble: "نحافظ على سرعة استجابة عالية",
-    lastRecommendation:
-      "تحديد مستويات خدمة (SLA) واضحة لكل بلاغ تقني أو استفسار.",
-    salesContribution: 85000,
+    activeTask: "تنظيم استقبال البلاغات وتحديد أوقات الرد لكل نوع طلب",
+    bubble: "أنظم متابعة طلبات العملاء",
+    latestOutput:
+      "تصنيف الطلبات إلى عاجل وعادي مع تحديث العميل بحالة طلبه حتى إتمامه وتقييم التجربة.",
+    dealValueSar: 85000,
   },
   {
     id: "lena",
-    name: "أ. لينا الشمري",
-    title: "المدير الإبداعي",
-    department: "الإعلام والإبداع",
-    expertise: "الهوية البصرية والحملات الإبداعية والفنون",
-    style: "مبتكرة وجمالية، تربط الهوية البصرية برسالة العلامة التجارية",
-    badge: "ل.ش",
+    name: "لينا",
+    role: "صانعة أفكار وحملات تسويقية",
+    department: "التسويق والإبداع",
+    focus: "توليد أفكار تسويقية، زوايا إعلانية، ونصوص حملات",
+    deliverableType: "أفكار تسويقية ونصوص إعلانية",
+    badge: "ل",
     badgeClass: "bg-pink-400 text-zinc-950 border-pink-200",
-    status: "في اجتماع",
+    state: "في اجتماع",
     deskX: 24,
     deskY: 14,
     x: 42,
     y: 54,
-    currentWork: "عرض حملة تسويقية وهوية بصرية متكاملة لمشاريع المؤسسة",
-    bubble: "أعرض تصور الحملة الإبداعية",
-    lastRecommendation:
-      "توحيد الهوية البصرية والحملات الإعلانية عبر جميع المنصات.",
-    salesContribution: 145000,
+    activeTask: "توليد 3 أفكار حملات تسويقية لخدمات وسام النغم القابضة",
+    bubble: "عندي أفكار حملات تسويقية جديدة",
+    latestOutput:
+      "فكرة 1: سلسلة منشورات 'قبل وبعد' لحل مشاكل الشبكات والصيانة. فكرة 2: عرض إطلاق حلول ذكاء اصطناعي للشركات. فكرة 3: فيديو قصير يوضح سرعة التنفيذ.",
+    dealValueSar: 145000,
   },
   {
     id: "rakan",
-    name: "أ. راكان العتيبي",
-    title: "خبير الإنتاج الرقمي والرسوم المتحركة",
-    department: "الإعلام والإبداع",
-    expertise: "الموشن جرافيك والرسوم المتحركة والإنتاج الرقمي",
-    style: "بصري وسردي، يحول الأفكار المعقدة إلى محتوى مرئي جذاب",
-    badge: "ر.ع",
+    name: "راكان",
+    role: "منتج محتوى مرئي وموشن",
+    department: "التسويق والإبداع",
+    focus: "تحويل الأفكار التسويقية إلى سيناريوهات فيديو ومحتوى بصري",
+    deliverableType: "سيناريو فيديو ومحتوى بصري",
+    badge: "ك",
     badgeClass: "bg-violet-400 text-zinc-950 border-violet-200",
-    status: "يعمل بتركيز",
+    state: "يعمل على مهمة",
     deskX: 12,
     deskY: 22,
     x: 12,
     y: 22,
-    currentWork: "إنتاج مواد مرئية وموشن جرافيك تعريفية للمشاريع والخدمات",
-    bubble: "أنتج المشهد التعريفي للمشروع",
-    lastRecommendation:
-      "إنتاج عروض مرئية قصيرة توضح حلول المؤسسة للعملاء بسرعة.",
-    salesContribution: 105000,
+    activeTask: "كتابة سيناريو مقطع تعريفي قصير (30 ثانية) للحملة التسويقية",
+    bubble: "أكتب سيناريو المقطع الترويجي",
+    latestOutput:
+      "افتتاحية جذابة خلال أول 3 ثوانٍ تعرض المشكلة، ثم الحل العملي، وتنتهي بدعوة واضحة للتواصل.",
+    dealValueSar: 105000,
   },
 ];
 
-const sectorZones = [
+const floorZones = [
   {
-    label: "الإدارة التنفيذية",
+    label: "الإدارة والخطط",
     x: 50,
     y: 20,
     tone: "border-sky-500/30 bg-sky-500/5 text-sky-300",
   },
   {
-    label: "التقنية والذكاء الاصطناعي",
+    label: "التقنية والبيانات",
     x: 18,
     y: 60,
     tone: "border-emerald-500/30 bg-emerald-500/5 text-emerald-300",
   },
   {
-    label: "غرفة الاجتماعات الرئيسية",
+    label: "غرفة الاجتماعات",
     x: 50,
     y: 51,
     tone: "border-amber-400/50 bg-amber-400/10 text-amber-200",
   },
   {
-    label: "الأمن السيبراني والشبكات",
+    label: "الأمن والشبكات",
     x: 52,
     y: 82,
     tone: "border-cyan-500/30 bg-cyan-500/5 text-cyan-300",
   },
   {
-    label: "التجارة والمبيعات والصيانة",
+    label: "المبيعات والصيانة",
     x: 84,
     y: 45,
     tone: "border-purple-500/30 bg-purple-500/5 text-purple-300",
   },
   {
-    label: "الإعلام والإبداع",
+    label: "التسويق والمحتوى",
     x: 18,
     y: 18,
     tone: "border-pink-500/30 bg-pink-500/5 text-pink-300",
   },
 ];
 
-const generatedTaskTemplates = [
+const practicalTaskPool = [
   {
-    title: "تصميم وكيل ذكاء اصطناعي لأتمتة عمليات العملاء",
-    ownerName: "م. عبدالله المطيري",
-    department: "التقنية والذكاء الاصطناعي",
-    budgetSar: 95000,
+    title: "تجهيز 3 أفكار حملات تسويقية ونصوص إعلانية قصيرة",
+    owner: "لينا",
+    department: "التسويق والإبداع",
+    summary:
+      "صياغة زوايا إعلانية تركز على فائدة العميل المباشرة مع عبارة دعوة واضحة للتواصل.",
+    valueSar: 75000,
   },
   {
-    title: "مراجعة أمنية شاملة واختبار ثغرات للأنظمة السحابية",
-    ownerName: "د. فهد الزهراني",
-    department: "الأمن السيبراني",
-    budgetSar: 75000,
-  },
-  {
-    title: "إعداد عرض تجاري لتوريد أجهزة وشبكات المؤسسات",
-    ownerName: "أ. عبدالعزيز السبيعي",
+    title: "إعداد مسودة عرض سعر لعميل شركة",
+    owner: "عبدالعزيز",
     department: "التجارة والمبيعات",
-    budgetSar: 160000,
+    summary:
+      "تجهيز بنود العرض، مدة التنفيذ، وشروط الدفع والمتابعة لإرسالها للعميل.",
+    valueSar: 140000,
   },
   {
-    title: "إطلاق حملة بصرية وموشن جرافيك تعريفية للمشروع",
-    ownerName: "أ. لينا الشمري",
-    department: "الإعلام والإبداع",
-    budgetSar: 65000,
+    title: "كتابة سيناريو فيديو ترويجي للخدمة",
+    owner: "راكان",
+    department: "التسويق والإبداع",
+    summary:
+      "تقسيم المشاهد واللقطات والنص الصوتي لمقطع قصير مناسب للمنصات الاجتماعية.",
+    valueSar: 60000,
   },
   {
-    title: "بناء نموذج تنبؤي للمبيعات والطلب التشغيلي",
-    ownerName: "د. ريم القحطاني",
+    title: "تحديد خطوات أتمتة استقبال العملاء",
+    owner: "عبدالله",
     department: "التقنية والذكاء الاصطناعي",
-    budgetSar: 80000,
+    summary:
+      "تصميم مسار تلقائي لجمع تفاصيل طلب العميل وتوجيهه للقسم المختص بسرعة.",
+    valueSar: 95000,
   },
   {
-    title: "اعتماد خطة الصيانة الدورية ومستويات الدعم الفني",
-    ownerName: "م. سلطان المطيري",
-    department: "الصيانة والدعم الفني",
-    budgetSar: 55000,
+    title: "تجهيز خطة عمل أسبوعية للتنفيذ",
+    owner: "خالد",
+    department: "الإدارة والعمليات",
+    summary:
+      "توزيع المهام اليومية وتحديد مسؤول كل خطوة وموعد تسليمها.",
+    valueSar: 85000,
   },
 ];
 
-export default function HoldingDigitalOffice() {
-  const [experts, setExperts] = useState<ExpertAgent[]>(initialExperts);
-  const [selectedExpertId, setSelectedExpertId] = useState<string>("khaled");
-  const [simulationActive, setSimulationActive] = useState<boolean>(true);
-  const [activeProjectsCount, setActiveProjectsCount] = useState<number>(6);
-  const [extraSalesSar, setExtraSalesSar] = useState<number>(0);
-  const [ceoDirective, setCeoDirective] = useState<string>("");
+function buildPracticalOutput(member: TeamMember, brief: string): string {
+  const cleanBrief = brief.trim();
+  if (member.id === "lena") {
+    return `أفكار تسويقية لـ (${cleanBrief}): 1) زاوية حل المشكلة بسرعة مع مثال واقعي. 2) زاوية مقارنة قبل وبعد الخدمة. 3) عرض تجريبي أو استشارة أولية مباشرة.`;
+  }
+  if (member.id === "rakan") {
+    return `سيناريو مرئي لـ (${cleanBrief}): مشهد افتتاحي يطرح السؤال الذي يهم العميل، يليه عرض سريع للحل العملي خلال 20 ثانية، ثم دعوة مباشرة للتواصل.`;
+  }
+  if (member.id === "abdulaziz") {
+    return `مسودة عرض تجاري لـ (${cleanBrief}): تقسيم العرض إلى نطاق العمل، المدة المتوقعة، السعر، وخطوة متابعة مباشرة مع العميل.`;
+  }
+  if (member.id === "abdullah") {
+    return `تصور تنفيذ ذكي لـ (${cleanBrief}): أتمتة استقبال الطلب، تصنيفه تلقائياً، وتجهيز رد أولي أو ملخص للفريق.`;
+  }
+  return `مخرج عملي من ${member.name} بخصوص (${cleanBrief}): إعداد خطوة تنفيذ واضحة ضمن ${member.department} وجاهزة للمراجعة والاعتماد.`;
+}
 
-  const [tasks, setTasks] = useState<AutoTask[]>([
+export default function PracticalOfficePage() {
+  const [team, setTeam] = useState<TeamMember[]>(initialTeam);
+  const [selectedId, setSelectedId] = useState<string>("lena");
+  const [simRunning, setSimRunning] = useState<boolean>(true);
+  const [activeProjects, setActiveProjects] = useState<number>(5);
+  const [addedDealsSar, setAddedDealsSar] = useState<number>(0);
+  const [briefInput, setBriefInput] = useState<string>("");
+
+  const [workItems, setWorkItems] = useState<WorkItem[]>([
     {
-      id: "task-1",
-      title: "اجتماع تشغيل المشاريع ومواءمة خطط القطاعات",
-      ownerName: "د. خالد العتيبي",
-      department: "الإدارة التنفيذية",
-      budgetSar: 140000,
-      status: "جاري التنفيذ",
-    },
-    {
-      id: "task-2",
-      title: "مراجعة التقرير الأمني وحوكمة البيانات",
-      ownerName: "د. فهد الزهراني",
-      department: "الأمن السيبراني",
-      budgetSar: 85000,
+      id: "w-1",
+      title: "أفكار حملات تسويقية وعروض إطلاق خدمات المؤسسة",
+      owner: "لينا",
+      department: "التسويق والإبداع",
+      summary:
+        "تجهيز أفكار إعلانية ونصوص مختصرة لاختبار أكثر رسالة تجذب العملاء.",
+      valueSar: 90000,
       status: "بانتظار وسام النغم",
     },
     {
-      id: "task-3",
-      title: "عرض حملة تسويقية وهوية بصرية متكاملة",
-      ownerName: "أ. لينا الشمري",
-      department: "الإعلام والإبداع",
-      budgetSar: 70000,
-      status: "جاري التنفيذ",
+      id: "w-2",
+      title: "ترتيب خطة التنفيذ والمتابعة الأسبوعية",
+      owner: "خالد",
+      department: "الإدارة والعمليات",
+      summary: "تحديد المهام العاجلة وتوزيعها بين التسويق والتقنية والمبيعات.",
+      valueSar: 120000,
+      status: "قيد التنفيذ",
     },
   ]);
 
-  const [discussions, setDiscussions] = useState<DiscussionMsg[]>([
+  const [notes, setNotes] = useState<RoomNote[]>([
     {
-      id: "d-1",
-      speaker: "د. خالد العتيبي",
-      role: "COO",
-      text: "نرحب بتوجيهات وسام النغم؛ ننسق الآن بين التقنية والمبيعات والإبداع لإطلاق المرحلة الحالية بكفاءة.",
-      time: "الآن",
+      id: "n-1",
+      from: "لينا",
+      area: "التسويق والمحتوى",
+      message:
+        "جهزت أفكار تسويقية عملية تبدأ بعرض المشكلة والحل المباشر للعميل.",
+      when: "الآن",
     },
     {
-      id: "d-2",
-      speaker: "م. عبدالله المطيري",
-      role: "كبير مستشاري AI",
-      text: "أقترح ربط وكلاء الذكاء الاصطناعي بتحليلات البيانات التي تعدها د. ريم لتسريع اتخاذ القرار.",
-      time: "قبل دقيقة",
+      id: "n-2",
+      from: "عبدالعزيز",
+      area: "المبيعات",
+      message:
+        "أي فكرة تسويقية تجيب استفسارات نجهز لها عرض سعر ورد سريع خلال نفس اليوم.",
+      when: "قبل دقيقة",
     },
     {
-      id: "d-3",
-      speaker: "أ. عبدالعزيز السبيعي",
-      role: "مدير المبيعات",
-      text: "لدينا فرصة بيع نشطة تتطلب تنسيقاً سريعاً بين الشبكات والصيانة وتجهيز العرض المالي.",
-      time: "قبل دقيقتين",
+      id: "n-3",
+      from: "خالد",
+      area: "العمليات",
+      message: "ننسق في غرفة الاجتماعات لتحويل الأفكار إلى مهام قابلة للتنفيذ.",
+      when: "قبل دقيقتين",
     },
   ]);
 
-  const selectedExpert =
-    experts.find((e) => e.id === selectedExpertId) || experts[0];
-
-  const baseSales = experts.reduce((sum, e) => sum + e.salesContribution, 0);
-  const totalSalesSar = baseSales + extraSalesSar;
+  const selectedMember = team.find((m) => m.id === selectedId) || team[0];
+  const totalSalesSar =
+    team.reduce((acc, m) => acc + m.dealValueSar, 0) + addedDealsSar;
 
   useEffect(() => {
-    if (!simulationActive) return;
+    if (!simRunning) return;
 
-    const interval = setInterval(() => {
-      setExperts((prev) => {
-        const idxA = Math.floor(Math.random() * prev.length);
-        let idxB = Math.floor(Math.random() * prev.length);
-        if (idxB === idxA) idxB = (idxA + 1) % prev.length;
+    const timer = setInterval(() => {
+      setTeam((prev) => {
+        const i = Math.floor(Math.random() * prev.length);
+        let j = Math.floor(Math.random() * prev.length);
+        if (j === i) j = (i + 1) % prev.length;
 
-        const targetA = prev[idxA];
-        const targetB = prev[idxB];
+        const first = prev[i];
+        const second = prev[j];
 
-        setDiscussions((old) => [
+        setNotes((old) => [
           {
-            id: `disc-${Date.now()}-${idxA}`,
-            speaker: targetA.name,
-            role: targetA.department,
-            text: `أنسق مع ${targetB.name} بخصوص (${targetA.currentWork}) لتسريع المخرجات.`,
-            time: "الآن",
+            id: `note-${Date.now()}-${i}`,
+            from: first.name,
+            area: first.department,
+            message: `يناقش ${second.name} حول (${first.activeTask}) لتجهيز خطوة عملية.`,
+            when: "الآن",
           },
           ...old.slice(0, 7),
         ]);
 
         if (Math.random() > 0.45) {
-          const tpl =
-            generatedTaskTemplates[
-              Math.floor(Math.random() * generatedTaskTemplates.length)
+          const picked =
+            practicalTaskPool[
+              Math.floor(Math.random() * practicalTaskPool.length)
             ];
-          setTasks((oldTasks) => [
+          setWorkItems((oldTasks) => [
             {
-              id: `auto-${Date.now()}-${idxB}`,
-              title: tpl.title,
-              ownerName: tpl.ownerName,
-              department: tpl.department,
-              budgetSar: tpl.budgetSar,
-              status: "جاري التنفيذ",
+              id: `wk-${Date.now()}-${j}`,
+              title: picked.title,
+              owner: picked.owner,
+              department: picked.department,
+              summary: picked.summary,
+              valueSar: picked.valueSar,
+              status: "قيد التنفيذ",
             },
             ...oldTasks.slice(0, 8),
           ]);
-          setExtraSalesSar((s) => s + 15000);
+          setAddedDealsSar((s) => s + 15000);
         }
 
-        return prev.map((agent, index) => {
-          if (index === idxA) {
-            const goMeeting = Math.random() > 0.45;
+        return prev.map((person, idx) => {
+          if (idx === i) {
+            const toRoom = Math.random() > 0.45;
             return {
-              ...agent,
-              x: goMeeting ? 44 + (index % 4) * 4 : agent.deskX,
-              y: goMeeting ? 47 + (index % 3) * 4 : agent.deskY,
-              status: goMeeting ? "في اجتماع" : "يعمل بتركيز",
-              bubble: goMeeting
-                ? `أناقش ${targetB.name.split(" ")[1]} في الاجتماع`
-                : "أنجز المهمة في قسمي",
+              ...person,
+              x: toRoom ? 44 + (idx % 4) * 4 : person.deskX,
+              y: toRoom ? 47 + (idx % 3) * 4 : person.deskY,
+              state: toRoom ? "في اجتماع" : "يعمل على مهمة",
+              bubble: toRoom
+                ? `يناقش ${second.name} في الاجتماع`
+                : "ينجز المهمة في قسمه",
             };
           }
-          if (index === idxB) {
+          if (idx === j) {
             return {
-              ...agent,
-              x: 46 + (index % 4) * 4,
-              y: 49 + (index % 3) * 4,
-              status: "يناقش توصية",
-              bubble: "أقدم توصيتي للمجموعة",
+              ...person,
+              x: 46 + (idx % 4) * 4,
+              y: 49 + (idx % 3) * 4,
+              state: "يناقش فكرة",
+              bubble: "يضيف فكرة عملية",
             };
           }
-          return agent;
+          return person;
         });
       });
     }, 4200);
 
-    return () => clearInterval(interval);
-  }, [simulationActive]);
+    return () => clearInterval(timer);
+  }, [simRunning]);
 
-  const conveneBoardMeeting = () => {
-    setSimulationActive(false);
-    setExperts((prev) =>
-      prev.map((agent, idx) => ({
-        ...agent,
+  const callMeeting = () => {
+    setSimRunning(false);
+    setTeam((prev) =>
+      prev.map((person, idx) => ({
+        ...person,
         x: 38 + (idx % 5) * 6,
         y: 45 + Math.floor(idx / 5) * 7,
-        status: "في اجتماع",
+        state: "في اجتماع",
         bubble: "حاضر في غرفة الاجتماعات",
       }))
     );
-    setDiscussions((old) => [
+    setNotes((old) => [
       {
         id: `meet-${Date.now()}`,
-        speaker: "وسام النغم (الرئيس التنفيذي)",
-        role: "مجلس الإدارة",
-        text: "تم استدعاء جميع الخبراء والمستشارين إلى غرفة الاجتماعات الرئيسية لمراجعة الأداء والفرص.",
-        time: "الآن",
+        from: "وسام النغم",
+        area: "الإدارة",
+        message:
+          "دعوة الفريق إلى غرفة الاجتماعات لمناقشة الأفكار والخطط العملية.",
+        when: "الآن",
       },
       ...old.slice(0, 7),
     ]);
   };
 
-  const deployToDepartments = () => {
-    setExperts((prev) =>
-      prev.map((agent) => ({
-        ...agent,
-        x: agent.deskX,
-        y: agent.deskY,
-        status: "يعمل بتركيز",
-        bubble: "أواصل التنفيذ في مكتبي",
+  const returnToDesks = () => {
+    setTeam((prev) =>
+      prev.map((person) => ({
+        ...person,
+        x: person.deskX,
+        y: person.deskY,
+        state: "يعمل على مهمة",
+        bubble: "يكمل العمل في قسمه",
       }))
     );
-    setSimulationActive(true);
+    setSimRunning(true);
   };
 
-  const handleCeoCommand = (e: React.FormEvent) => {
+  const handleAssignWork = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!ceoDirective.trim()) return;
-    const text = ceoDirective.trim();
+    if (!briefInput.trim()) return;
+    const text = briefInput.trim();
+    const generatedOutput = buildPracticalOutput(selectedMember, text);
 
-    setActiveProjectsCount((c) => c + 1);
-    setExtraSalesSar((s) => s + 45000);
+    setActiveProjects((p) => p + 1);
+    setAddedDealsSar((s) => s + 35000);
 
-    setExperts((prev) =>
-      prev.map((agent, idx) => {
-        if (agent.id === selectedExpert.id || idx === 0) {
+    setTeam((prev) =>
+      prev.map((person, idx) => {
+        if (person.id === selectedMember.id || idx === 0) {
           return {
-            ...agent,
+            ...person,
             x: 47 + idx * 5,
             y: 48,
-            status: "في اجتماع",
-            bubble: `أبدأ تنفيذ: ${text.slice(0, 18)}...`,
-            currentWork: `تنفيذ توجيه وسام النغم: ${text}`,
+            state: "يناقش فكرة",
+            bubble: `يجهز: ${text.slice(0, 18)}...`,
+            activeTask: text,
+            latestOutput: generatedOutput,
           };
         }
-        return agent;
+        return person;
       })
     );
 
-    setTasks((prev) => [
+    setWorkItems((prev) => [
       {
-        id: `ceo-${Date.now()}`,
-        title: `توجيه الرئيس التنفيذي: ${text}`,
-        ownerName: selectedExpert.name,
-        department: selectedExpert.department,
-        budgetSar: 120000,
-        status: "جاري التنفيذ",
+        id: `assign-${Date.now()}`,
+        title: text,
+        owner: selectedMember.name,
+        department: selectedMember.department,
+        summary: generatedOutput,
+        valueSar: 110000,
+        status: "بانتظار وسام النغم",
       },
       ...prev.slice(0, 8),
     ]);
 
-    setDiscussions((prev) => [
+    setNotes((prev) => [
       {
-        id: `ceo-msg-${Date.now()}`,
-        speaker: "وسام النغم (الرئيس التنفيذي)",
-        role: "صاحب القرار النهائي",
-        text: `توجيه رسمي إلى ${selectedExpert.name} والفريق: "${text}"`,
-        time: "الآن",
+        id: `ceo-${Date.now()}`,
+        from: "وسام النغم",
+        area: "توجيه مباشر",
+        message: `طلب من ${selectedMember.name}: "${text}"`,
+        when: "الآن",
       },
       {
-        id: `ceo-rep-${Date.now() + 1}`,
-        speaker: selectedExpert.name,
-        role: selectedExpert.title,
-        text: `تم استلام التوجيه وسنبدأ التنسيق الفوري ضمن (${selectedExpert.department}).`,
-        time: "الآن",
+        id: `rep-${Date.now() + 1}`,
+        from: selectedMember.name,
+        area: selectedMember.deliverableType,
+        message: generatedOutput,
+        when: "الآن",
       },
       ...prev.slice(0, 6),
     ]);
 
-    setCeoDirective("");
+    setBriefInput("");
   };
 
-  const approveTask = (id: string) => {
-    setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, status: "معتمد" } : t))
+  const approveWork = (id: string) => {
+    setWorkItems((prev) =>
+      prev.map((item) => (item.id === id ? { ...item, status: "معتمد" } : item))
     );
-    setExtraSalesSar((s) => s + 25000);
+    setAddedDealsSar((s) => s + 25000);
   };
 
   return (
@@ -670,37 +692,36 @@ export default function HoldingDigitalOffice() {
                 WISSAM NEXUS HQ
               </span>
               <h1 className="text-lg font-extrabold text-white">
-                مؤسسة وسام النغم القابضة — المقر الرقمي التفاعلي
+                وسام النغم القابضة — المقر التفاعلي والعمل اليومي
               </h1>
             </div>
             <p className="mt-1 text-xs text-zinc-400">
-              الرئيس التنفيذي:{" "}
-              <strong className="text-amber-300">وسام النغم</strong> • 15 شخصية
-              قيادية واستشارية حية
+              المسؤول: <strong className="text-amber-300">وسام النغم</strong> •
+              فريق عمل يولد أفكاراً وخططاً وعروضاً عملية
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={conveneBoardMeeting}
+              onClick={callMeeting}
               className="rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-extrabold text-zinc-950 transition hover:bg-amber-300"
             >
-              اجتماع غرفة الاجتماعات
+              اجتماع الفريق
             </button>
             <button
               type="button"
-              onClick={deployToDepartments}
+              onClick={returnToDesks}
               className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/10"
             >
               توزيع على الأقسام
             </button>
             <button
               type="button"
-              onClick={() => setSimulationActive((s) => !s)}
+              onClick={() => setSimRunning((s) => !s)}
               className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20"
             >
-              {simulationActive ? "● المحاكاة تعمل" : "▶ تشغيل المحاكاة"}
+              {simRunning ? "● الحركة نشطة" : "▶ تشغيل الحركة"}
             </button>
             <Link
               href="/"
@@ -715,45 +736,44 @@ export default function HoldingDigitalOffice() {
       <main className="mx-auto max-w-7xl space-y-6 px-6 py-6">
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
-            <p className="text-xs text-zinc-400">إجمالي المبيعات والفرص المحققة</p>
+            <p className="text-xs text-zinc-400">قيمة الفرص والمبيعات</p>
             <p className="mt-1.5 font-mono text-2xl font-extrabold text-emerald-400">
               {totalSalesSar.toLocaleString("ar-SA")} ر.س
             </p>
             <p className="mt-1 text-[11px] text-zinc-500">
-              يتحدث تلقائياً مع إنجاز المهام والمشاريع
+              تتحدث مع المهام والاعتمادات
             </p>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
-            <p className="text-xs text-zinc-400">المشاريع النشطة في المؤسسة</p>
+            <p className="text-xs text-zinc-400">المشاريع والملفات الجارية</p>
             <p className="mt-1.5 text-2xl font-extrabold text-amber-300">
-              {activeProjectsCount} مشاريع
+              {activeProjects} ملفات
             </p>
             <p className="mt-1 text-[11px] text-zinc-500">
-              موزعة على القطاعات والاستشارات
+              موزعة بين التسويق والتقنية والمبيعات
             </p>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
-            <p className="text-xs text-zinc-400">الخبراء والمستشارون في الخدمة</p>
+            <p className="text-xs text-zinc-400">أعضاء الفريق</p>
             <p className="mt-1.5 text-2xl font-extrabold text-white">
-              {experts.length} خبراء AI
+              {team.length} أعضاء
             </p>
             <p className="mt-1 text-[11px] text-zinc-500">
-              في اجتماع: {experts.filter((e) => e.status === "في اجتماع").length}{" "}
-              • يعملون:{" "}
-              {experts.filter((e) => e.status !== "في اجتماع").length}
+              في اجتماع: {team.filter((m) => m.state === "في اجتماع").length} •
+              يعملون: {team.filter((m) => m.state !== "في اجتماع").length}
             </p>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
-            <p className="text-xs text-zinc-400">المهام المولدة تلقائياً</p>
+            <p className="text-xs text-zinc-400">المخرجات والمهام المسجلة</p>
             <p className="mt-1.5 text-2xl font-extrabold text-sky-300">
-              {tasks.length} مهام
+              {workItems.length} مخرجات
             </p>
             <p className="mt-1 text-[11px] text-zinc-500">
               بانتظار اعتماد وسام النغم:{" "}
-              {tasks.filter((t) => t.status === "بانتظار وسام النغم").length}
+              {workItems.filter((w) => w.status === "بانتظار وسام النغم").length}
             </p>
           </div>
         </section>
@@ -770,7 +790,7 @@ export default function HoldingDigitalOffice() {
                 }}
               />
 
-              {sectorZones.map((zone) => (
+              {floorZones.map((zone) => (
                 <div
                   key={zone.label}
                   style={{ left: `${zone.x}%`, top: `${zone.y}%` }}
@@ -785,32 +805,32 @@ export default function HoldingDigitalOffice() {
                 className="pointer-events-none absolute flex h-24 w-56 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-amber-400/50 bg-amber-500/10 shadow-inner"
               >
                 <span className="font-mono text-[10px] font-bold text-amber-200">
-                  BOARDROOM • غرفة الاجتماعات
+                  MEETING ROOM • غرفة الاجتماعات
                 </span>
               </div>
 
-              {experts.map((expert) => {
-                const isSelected = expert.id === selectedExpert.id;
+              {team.map((person) => {
+                const isSelected = person.id === selectedMember.id;
                 return (
                   <button
-                    key={expert.id}
+                    key={person.id}
                     type="button"
-                    onClick={() => setSelectedExpertId(expert.id)}
-                    style={{ left: `${expert.x}%`, top: `${expert.y}%` }}
+                    onClick={() => setSelectedId(person.id)}
+                    style={{ left: `${person.x}%`, top: `${person.y}%` }}
                     className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-1000 ease-in-out focus:outline-none"
                   >
-                    <div className="mb-1 max-w-[140px] truncate rounded-full border border-white/15 bg-zinc-950/95 px-2 py-0.5 text-[10px] text-zinc-200 shadow">
-                      {expert.bubble}
+                    <div className="mb-1 max-w-[145px] truncate rounded-full border border-white/15 bg-zinc-950/95 px-2 py-0.5 text-[10px] text-zinc-200 shadow">
+                      {person.bubble}
                     </div>
                     <div
-                      className={`mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 text-[11px] font-black shadow-lg transition-transform group-hover:scale-110 ${
-                        expert.badgeClass
+                      className={`mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 text-xs font-black shadow-lg transition-transform group-hover:scale-110 ${
+                        person.badgeClass
                       } ${isSelected ? "scale-110 ring-4 ring-white/50" : ""}`}
                     >
-                      {expert.badge}
+                      {person.badge}
                     </div>
                     <span className="mt-1 block whitespace-nowrap rounded-md bg-zinc-950/90 px-2 py-0.5 text-[10px] font-bold text-white">
-                      {expert.name}
+                      {person.name}
                     </span>
                   </button>
                 );
@@ -820,31 +840,29 @@ export default function HoldingDigitalOffice() {
             <div className="rounded-3xl border border-white/10 bg-zinc-900/60 p-5">
               <div className="mb-3 flex items-center justify-between">
                 <h2 className="text-sm font-extrabold text-amber-300">
-                  غرفة الاجتماعات والنقاشات الحية بين المستشارين
+                  نقاشات الفريق وتبادل الأفكار
                 </h2>
-                <span className="text-xs text-zinc-400">
-                  حوارات وتوصيات فورية
-                </span>
+                <span className="text-xs text-zinc-400">تحديث مباشر</span>
               </div>
               <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
-                {discussions.map((msg) => (
+                {notes.map((n) => (
                   <div
-                    key={msg.id}
+                    key={n.id}
                     className="rounded-2xl border border-white/5 bg-black/40 p-3 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-bold text-white">
-                        {msg.speaker}{" "}
+                        {n.from}{" "}
                         <span className="font-normal text-amber-300/80">
-                          • {msg.role}
+                          • {n.area}
                         </span>
                       </span>
                       <span className="font-mono text-[10px] text-zinc-500">
-                        {msg.time}
+                        {n.when}
                       </span>
                     </div>
                     <p className="mt-1 leading-relaxed text-zinc-300">
-                      {msg.text}
+                      {n.message}
                     </p>
                   </div>
                 ))}
@@ -857,71 +875,68 @@ export default function HoldingDigitalOffice() {
               <div className="border-b border-white/10 pb-4">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[11px] text-amber-300">
-                    CONSULTANT PROFILE
+                    TEAM WORKSTATION
                   </span>
                   <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                    {selectedExpert.status}
+                    {selectedMember.state}
                   </span>
                 </div>
                 <h2 className="mt-2 text-xl font-extrabold text-white">
-                  {selectedExpert.name}
+                  {selectedMember.name}
                 </h2>
                 <p className="text-xs font-semibold text-amber-200/90">
-                  {selectedExpert.title}
+                  {selectedMember.role}
                 </p>
                 <p className="mt-0.5 text-xs text-zinc-400">
-                  {selectedExpert.department}
+                  {selectedMember.department} • يخرج:{" "}
+                  <span className="text-zinc-200">
+                    {selectedMember.deliverableType}
+                  </span>
                 </p>
               </div>
 
               <div className="space-y-2.5 rounded-2xl border border-white/10 bg-black/40 p-4 text-xs">
                 <p>
-                  <span className="text-zinc-500">مجال الخبرة: </span>
-                  <span className="text-zinc-100">
-                    {selectedExpert.expertise}
-                  </span>
+                  <span className="text-zinc-500">دوره العملي: </span>
+                  <span className="text-zinc-100">{selectedMember.focus}</span>
                 </p>
                 <p>
-                  <span className="text-zinc-500">أسلوب العمل: </span>
-                  <span className="text-zinc-300">{selectedExpert.style}</span>
-                </p>
-                <p>
-                  <span className="text-zinc-500">العمل الجاري الآن: </span>
+                  <span className="text-zinc-500">المهمة الحالية: </span>
                   <span className="text-emerald-300">
-                    {selectedExpert.currentWork}
+                    {selectedMember.activeTask}
                   </span>
                 </p>
               </div>
 
               <div className="rounded-2xl border border-amber-400/25 bg-amber-400/5 p-4 text-xs">
                 <p className="font-bold text-amber-300">
-                  توصية مستقلة للرئيس التنفيذي:
+                  أحدث فكرة / مخرج عملي من {selectedMember.name}:
                 </p>
-                <p className="mt-1 leading-relaxed text-zinc-200">
-                  “{selectedExpert.lastRecommendation}”
+                <p className="mt-1.5 leading-relaxed text-zinc-200">
+                  {selectedMember.latestOutput}
                 </p>
               </div>
             </div>
 
             <form
-              onSubmit={handleCeoCommand}
+              onSubmit={handleAssignWork}
               className="space-y-2.5 border-t border-white/10 pt-4"
             >
               <label className="block text-xs font-bold text-white">
-                توجيه من وسام النغم إلى {selectedExpert.name}:
+                اطلب فكرة أو خطة أو عرض من {selectedMember.name}:
               </label>
               <input
                 type="text"
-                value={ceoDirective}
-                onChange={(e) => setCeoDirective(e.target.value)}
-                placeholder="مثال: جهز خطة إطلاق وعرض مالي لهذا النشاط..."
+                value={briefInput}
+                onChange={(e) => setBriefInput(e.target.value)}
+                placeholder="مثال: عطني أفكار تسويقية لجذب شركات تحتاج شبكات وصيانة..."
                 className="w-full rounded-xl border border-white/15 bg-black/50 px-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-amber-400 focus:outline-none"
               />
               <button
                 type="submit"
                 className="w-full rounded-xl bg-amber-400 py-2.5 text-xs font-extrabold text-zinc-950 transition hover:bg-amber-300"
               >
-                إصدار التوجيه وتوليد المهمة
+                توليد المخرج وتسجيل المهمة
               </button>
             </form>
           </aside>
@@ -929,39 +944,39 @@ export default function HoldingDigitalOffice() {
 
         <section className="rounded-3xl border border-white/10 bg-zinc-900/60 p-6">
           <h2 className="mb-4 text-base font-extrabold text-white">
-            سجل المهام المولدة تلقائياً وموافقات الرئيس التنفيذي (وسام النغم)
+            الأفكار والمهام والمخرجات العملية
           </h2>
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {tasks.map((task) => (
+            {workItems.map((item) => (
               <div
-                key={task.id}
+                key={item.id}
                 className="flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 p-4"
               >
                 <div>
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="font-bold text-amber-300">
-                      {task.ownerName}
+                      {item.owner} • {item.department}
                     </span>
                     <span className="font-mono text-emerald-400">
-                      {task.budgetSar.toLocaleString("ar-SA")} ر.س
+                      {item.valueSar.toLocaleString("ar-SA")} ر.س
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-zinc-500">
-                    {task.department}
-                  </p>
-                  <h3 className="mt-2 text-xs font-bold leading-relaxed text-white">
-                    {task.title}
+                  <h3 className="mt-2 text-xs font-extrabold leading-relaxed text-white">
+                    {item.title}
                   </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+                    {item.summary}
+                  </p>
                 </div>
 
                 <div className="flex items-center justify-between pt-2">
                   <span className="rounded-lg bg-white/5 px-2.5 py-1 text-[11px] text-zinc-300">
-                    {task.status}
+                    {item.status}
                   </span>
-                  {task.status !== "معتمد" && (
+                  {item.status !== "معتمد" && (
                     <button
                       type="button"
-                      onClick={() => approveTask(task.id)}
+                      onClick={() => approveWork(item.id)}
                       className="rounded-lg bg-emerald-500 px-3 py-1 text-[11px] font-bold text-zinc-950 transition hover:bg-emerald-400"
                     >
                       اعتماد
