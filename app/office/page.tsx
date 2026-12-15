@@ -3,357 +3,375 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 
-type AgentNode = {
+type StaffMember = {
   id: string;
   name: string;
   role: string;
-  zone: string;
+  wing: string;
   badge: string;
-  badgeStyle: string;
+  avatarBg: string;
   deskX: number;
   deskY: number;
   x: number;
   y: number;
-  statusText: string;
-  bubble: string;
-  latestIdea: string;
-  valueSar: number;
+  status: string;
+  note: string;
+  deliverable: string;
+  contractValueSar: number;
 };
 
-type OfficeTask = {
+type TaskRecord = {
   id: string;
   title: string;
   owner: string;
+  wing: string;
   output: string;
-  valueSar: number;
+  contractValueSar: number;
   approved: boolean;
 };
 
-type ChatEntry = {
+type LogEntry = {
   id: string;
-  who: string;
-  text: string;
+  sender: string;
+  message: string;
 };
 
-const INITIAL_AGENTS: AgentNode[] = [
+const INITIAL_STAFF: StaffMember[] = [
   {
     id: "lena",
     name: "لينا",
     role: "صانعة أفكار تسويق الحفلات والمواهب",
-    zone: "تسويق الحفلات",
+    wing: "جناح التسويق والمواهب",
     badge: "ل",
-    badgeStyle: "bg-pink-400 text-zinc-950 border-pink-200",
-    deskX: 20,
-    deskY: 24,
+    avatarBg: "bg-rose-500 text-white border-rose-200",
+    deskX: 19,
+    deskY: 25,
     x: 44,
-    y: 50,
-    statusText: "في اجتماع",
-    bubble: "أفكار تسويق لحفلات الزواج",
-    latestIdea:
-      "إبراز تعاقد متكامل لأهل الحفل يجمع الفرقة الفنية والعازفين ومهندسي الصوت مع عرض نماذج تطوير المواهب.",
-    valueSar: 145000,
+    y: 52,
+    status: "في اجتماع",
+    note: "أفكار تسويق لحفلات الزواج",
+    deliverable:
+      "فكرة تسويقية: إبراز راحة أهل الحفل عبر تعاقد متكامل يشمل الفرقة الفنية والعازفين ومهندسي الصوت، مع نماذج من تطوير المواهب.",
+    contractValueSar: 145000,
   },
   {
     id: "abdullah",
     name: "عبدالله",
     role: "مسؤول إدارة وتطوير المواهب الفنية",
-    zone: "تطوير المواهب",
+    wing: "جناح التسويق والمواهب",
     badge: "ع",
-    badgeStyle: "bg-emerald-400 text-zinc-950 border-emerald-200",
-    deskX: 20,
-    deskY: 74,
-    x: 20,
-    y: 74,
-    statusText: "يعمل على مهمة",
-    bubble: "أطور أداء المواهب والبروفات",
-    latestIdea:
-      "تقييم الموهبة، صقل الأداء، إجراء بروفات مشتركة مع العازفين، وتجهيزها للمشاركات والحفلات.",
-    valueSar: 160000,
+    avatarBg: "bg-emerald-600 text-white border-emerald-200",
+    deskX: 19,
+    deskY: 75,
+    x: 19,
+    y: 75,
+    status: "يعمل على مكتبه",
+    note: "أجهز خطط تطوير المواهب والبروفات",
+    deliverable:
+      "تقييم مستوى الموهبة الفنية، صقل الأداء، تنظيم بروفات مشتركة مع العازفين، وتجهيز الموهبة للمشاركات والحفلات.",
+    contractValueSar: 160000,
   },
   {
     id: "abdulaziz",
     name: "عبدالعزيز",
     role: "مسؤول التعاقد مع أهل الحفل",
-    zone: "تعاقد أهل الحفل",
+    wing: "جناح التعاقد والحجوزات",
     badge: "ز",
-    badgeStyle: "bg-amber-400 text-zinc-950 border-amber-200",
-    deskX: 80,
-    deskY: 24,
-    x: 55,
-    y: 50,
-    statusText: "في اجتماع",
-    bubble: "أجهز عروض أهل الحفل",
-    latestIdea:
-      "توضيح تفاصيل الفرقة الفنية، العازفين، مهندسي الصوت، المواعيد، وآلية تثبيت الحجز في عرض واضح لأهل الحفل.",
-    valueSar: 210000,
-  },
-  {
-    id: "mohammed",
-    name: "محمد",
-    role: "كبير مهندسي الصوت",
-    zone: "الفرقة وهندسة الصوت",
-    badge: "م",
-    badgeStyle: "bg-cyan-400 text-zinc-950 border-cyan-200",
-    deskX: 80,
-    deskY: 74,
-    x: 80,
-    y: 74,
-    statusText: "يعمل على مهمة",
-    bubble: "أضبط الصوت وموازنة الفرقة",
-    latestIdea:
-      "توزيع السماعات وموازنة صوت الفنانين مع العازفين وفحص المعدات قبل بدء حفل الزواج.",
-    valueSar: 155000,
+    avatarBg: "bg-amber-500 text-stone-950 border-amber-200",
+    deskX: 81,
+    deskY: 25,
+    x: 56,
+    y: 52,
+    status: "في اجتماع",
+    note: "أجهز عروض أهل الحفل",
+    deliverable:
+      "عرض متعهد حفلة زواج يوضح الفرقة الفنية، العازفين، مهندسي الصوت، مدة الحفل، السعر، وآلية تثبيت الموعد.",
+    contractValueSar: 215000,
   },
   {
     id: "khaled",
     name: "خالد",
     role: "منسق الحفلات وتشغيل الفرقة",
-    zone: "تشغيل الحفلات",
+    wing: "جناح التعاقد والحجوزات",
     badge: "خ",
-    badgeStyle: "bg-sky-400 text-zinc-950 border-sky-200",
-    deskX: 50,
-    deskY: 20,
-    x: 49,
-    y: 45,
-    statusText: "في اجتماع",
-    bubble: "أنسق جدول الحفل والوصول",
-    latestIdea:
-      "تنسيق مواعيد وصول مهندسي الصوت والعازفين والفنانين وتسلسل الفقرات طوال الحفل.",
-    valueSar: 140000,
+    avatarBg: "bg-sky-600 text-white border-sky-200",
+    deskX: 81,
+    deskY: 75,
+    x: 81,
+    y: 75,
+    status: "يعمل على مكتبه",
+    note: "أنسق مواعيد الحفل والفرقة",
+    deliverable:
+      "جدول تشغيل حفل الزواج: وصول مهندسي الصوت والتركيب، وصول العازفين والفنانين، وتسلسل الفقرات مع أهل الحفل.",
+    contractValueSar: 150000,
+  },
+  {
+    id: "mohammed",
+    name: "محمد",
+    role: "كبير مهندسي الصوت",
+    wing: "غرفة الصوت والمعدات",
+    badge: "م",
+    avatarBg: "bg-cyan-600 text-white border-cyan-200",
+    deskX: 25,
+    deskY: 88,
+    x: 25,
+    y: 88,
+    status: "يعمل على مكتبه",
+    note: "أضبط الصوت وموازنة الفرقة",
+    deliverable:
+      "توزيع السماعات وموازنة صوت الفنانين مع العازفين وفحص الأجهزة الصوتية قبل بدء حفل الزواج.",
+    contractValueSar: 155000,
   },
   {
     id: "noura",
     name: "نورة",
     role: "مسؤولة عقود والتزامات الحفلات",
-    zone: "العقود والالتزامات",
+    wing: "جناح التعاقد والحجوزات",
     badge: "ن",
-    badgeStyle: "bg-purple-400 text-zinc-950 border-purple-200",
-    deskX: 50,
-    deskY: 80,
-    x: 50,
-    y: 80,
-    statusText: "يعمل على مهمة",
-    bubble: "أراجع بنود العقود والالتزامات",
-    latestIdea:
-      "ضبط بنود التعاقد مع أهل الحفل والمواهب لتوضيح المواعيد والالتزامات وحماية حقوق الطرفين.",
-    valueSar: 125000,
+    avatarBg: "bg-violet-600 text-white border-violet-200",
+    deskX: 75,
+    deskY: 88,
+    x: 75,
+    y: 88,
+    status: "تراجع ملفاً",
+    note: "أدقق بنود العقود والالتزامات",
+    deliverable:
+      "توضيح بنود العقود والالتزامات بين المؤسسة وأهل الحفل والمواهب لضمان وضوح المواعيد وحقوق الطرفين.",
+    contractValueSar: 135000,
   },
 ];
 
-export default function OfficePage() {
-  const [agents, setAgents] = useState<AgentNode[]>(INITIAL_AGENTS);
+export default function RealOfficePage() {
+  const [staff, setStaff] = useState<StaffMember[]>(INITIAL_STAFF);
   const [selectedId, setSelectedId] = useState<string>("lena");
-  const [running, setRunning] = useState<boolean>(true);
-  const [promptText, setPromptText] = useState<string>("");
+  const [autoMove, setAutoMove] = useState<boolean>(true);
+  const [briefInput, setBriefInput] = useState<string>("");
 
-  const [tasks, setTasks] = useState<OfficeTask[]>([
+  const [tasks, setTasks] = useState<TaskRecord[]>([
     {
-      id: "ot-1",
-      title: "أفكار تسويقية لحجوزات حفلات الزواج وتطوير المواهب",
+      id: "task-1",
+      title: "أفكار تسويقية لحجوزات حفلات الزواج وتطوير المواهب الفنية",
       owner: "لينا",
+      wing: "جناح التسويق والمواهب",
       output:
-        "حملة تبرز التعاقد المريح مع أهل الحفل وتوفير الفرقة والعازفين ومهندسي الصوت.",
-      valueSar: 95000,
+        "3 زوايا تسويقية: راحة أهل الحفل بعقد متكامل، توفير الفرقة والعازفين ومهندسي الصوت، وإبراز تطوير المواهب.",
+      contractValueSar: 95000,
       approved: false,
     },
     {
-      id: "ot-2",
-      title: "تجهيز جدول الحفل وموازنة الصوت للفرقة والعازفين",
-      owner: "محمد",
+      id: "task-2",
+      title: "تجهيز عرض التعاقد مع أهل الحفل وجدول تشغيل الفرقة والصوت",
+      owner: "عبدالعزيز",
+      wing: "جناح التعاقد والحجوزات",
       output:
-        "فحص المعدات، ضبط التوزيع الصوتي، وتنسيق مواعيد الوصول قبل الحفل.",
-      valueSar: 110000,
+        "توضيح تفاصيل التعهيد، مواعيد الوصول، وموازنة الصوت للفرقة والعازفين قبل موعد الحفل.",
+      contractValueSar: 130000,
       approved: true,
     },
   ]);
 
-  const [chats, setChats] = useState<ChatEntry[]>([
+  const [logs, setLogs] = useState<LogEntry[]>([
     {
-      id: "c-1",
-      who: "لينا",
-      text: "جهزت أفكار تسويقية تركز على راحة أهل الحفل وتوفير الفرقة والعازفين ومهندسي الصوت.",
+      id: "log-1",
+      sender: "لينا",
+      message:
+        "جهزت أفكار تسويقية تركز على راحة أهل الحفل وتوفير الفرقة الفنية والعازفين ومهندسي الصوت.",
     },
     {
-      id: "c-2",
-      who: "عبدالعزيز",
-      text: "أي طلب من أهل الحفل نجهز له عرض تعاقد واضح يحدد الفرقة والوقت والسعر.",
+      id: "log-2",
+      sender: "عبدالعزيز",
+      message:
+        "عروض التعاقد مع أهل الحفل جاهزة لتوضيح مدة الحفل وتوفير الفرقة ومهندسي الصوت.",
     },
     {
-      id: "c-3",
-      who: "محمد",
-      text: "نضبط الصوت ونوازن بين الفنانين والعازفين قبل حضور الضيوف.",
+      id: "log-3",
+      sender: "محمد",
+      message:
+        "تم تجهيز خطة موازنة الصوت بين الفنانين والعازفين وفحص المعدات قبل الحفل.",
     },
   ]);
 
-  const selectedAgent =
-    agents.find((a) => a.id === selectedId) || agents[0];
+  const selectedPerson =
+    staff.find((person) => person.id === selectedId) || staff[0];
 
-  const totalSar = agents.reduce((acc, a) => acc + a.valueSar, 0);
+  const totalContractsSar = staff.reduce(
+    (sum, person) => sum + person.contractValueSar,
+    0
+  );
 
   useEffect(() => {
-    if (!running) return;
+    if (!autoMove) return;
 
     const timer = setInterval(() => {
-      setAgents((prev) => {
+      setStaff((prev) => {
         const idxA = Math.floor(Math.random() * prev.length);
         let idxB = Math.floor(Math.random() * prev.length);
         if (idxB === idxA) idxB = (idxA + 1) % prev.length;
 
-        const a = prev[idxA];
-        const b = prev[idxB];
+        const personA = prev[idxA];
+        const personB = prev[idxB];
 
-        setChats((old) => [
+        setLogs((old) => [
           {
-            id: `chat-${Date.now()}-${idxA}`,
-            who: a.name,
-            text: `يناقش ${b.name} حول (${a.bubble}) لتنفيذ العمل الفني.`,
+            id: `log-${Date.now()}-${idxA}`,
+            sender: personA.name,
+            message: `يناقش ${personB.name} حول (${personA.note}) لتنفيذ العمل الفني.`,
           },
           ...old.slice(0, 6),
         ]);
 
-        return prev.map((node, idx) => {
+        return prev.map((member, idx) => {
           if (idx === idxA) {
-            const goMeeting = Math.random() > 0.5;
+            const toBoardroom = Math.random() > 0.45;
             return {
-              ...node,
-              x: goMeeting ? 43 + (idx % 3) * 6 : node.deskX,
-              y: goMeeting ? 46 + (idx % 2) * 7 : node.deskY,
-              statusText: goMeeting ? "في اجتماع" : "يعمل على مهمة",
-              bubble: goMeeting
-                ? `يناقش ${b.name} في الاجتماع`
-                : "يعمل في قسمه",
+              ...member,
+              x: toBoardroom ? 43 + (idx % 3) * 7 : member.deskX,
+              y: toBoardroom ? 49 + (idx % 2) * 8 : member.deskY,
+              status: toBoardroom ? "في اجتماع" : "يعمل على مكتبه",
+              note: toBoardroom
+                ? `يناقش ${personB.name} في الاجتماع`
+                : "يعمل على مهامه في المكتب",
             };
           }
-          return node;
+          return member;
         });
       });
-    }, 4000);
+    }, 4200);
 
     return () => clearInterval(timer);
-  }, [running]);
+  }, [autoMove]);
 
-  const gatherInRoom = () => {
-    setRunning(false);
-    setAgents((prev) =>
-      prev.map((node, idx) => ({
-        ...node,
-        x: 41 + (idx % 3) * 8,
-        y: 45 + Math.floor(idx / 3) * 10,
-        statusText: "في اجتماع",
-        bubble: "في غرفة الاجتماعات",
+  const callBoardroomMeeting = () => {
+    setAutoMove(false);
+    setStaff((prev) =>
+      prev.map((member, idx) => ({
+        ...member,
+        x: 42 + (idx % 3) * 8,
+        y: 48 + Math.floor(idx / 3) * 9,
+        status: "في اجتماع",
+        note: "مجتمع في غرفة الاجتماعات",
       }))
     );
-    setChats((old) => [
+    setLogs((old) => [
       {
-        id: `m-${Date.now()}`,
-        who: "وسام النغم",
-        text: "اجتماع الفريق لمتابعة حفلات الزواج وتطوير المواهب الفنية.",
+        id: `meet-${Date.now()}`,
+        sender: "وسام النغم",
+        message:
+          "دعوة الفريق إلى غرفة الاجتماعات لمتابعة حفلات الزواج وتطوير المواهب الفنية.",
       },
       ...old.slice(0, 6),
     ]);
   };
 
-  const spreadToDesks = () => {
-    setAgents((prev) =>
-      prev.map((node) => ({
-        ...node,
-        x: node.deskX,
-        y: node.deskY,
-        statusText: "يعمل على مهمة",
-        bubble: "في مكانه يتابع العمل",
+  const returnToWorkstations = () => {
+    setStaff((prev) =>
+      prev.map((member) => ({
+        ...member,
+        x: member.deskX,
+        y: member.deskY,
+        status: "يعمل على مكتبه",
+        note: "في مكتبه يتابع التنفيذ",
       }))
     );
-    setRunning(true);
+    setAutoMove(true);
   };
 
-  const handleSendCommand = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleRequestSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const clean = promptText.trim();
+    const clean = briefInput.trim();
     if (!clean) return;
 
-    const reply = `مخرج عملي من ${selectedAgent.name} بخصوص (${clean}): إعداد خطة واضحة للحفلات أو المواهب جاهزة للاعتماد.`;
+    const generated = `مخرج عملي من ${selectedPerson.name} بخصوص (${clean}): تجهيز خطوات واضحة للتنفيذ ضمن ${selectedPerson.wing} وجاهزة للمراجعة والاعتماد.`;
 
-    setAgents((prev) =>
-      prev.map((node) =>
-        node.id === selectedAgent.id
+    setStaff((prev) =>
+      prev.map((member) =>
+        member.id === selectedPerson.id
           ? {
-              ...node,
+              ...member,
               x: 48,
-              y: 50,
-              statusText: "يناقش فكرة",
-              bubble: clean.slice(0, 20),
-              latestIdea: reply,
-              valueSar: node.valueSar + 25000,
+              y: 52,
+              status: "يناقش فكرة",
+              note: clean.slice(0, 22),
+              deliverable: generated,
+              contractValueSar: member.contractValueSar + 25000,
             }
-          : node
+          : member
       )
     );
 
     setTasks((prev) => [
       {
-        id: `t-${Date.now()}`,
+        id: `task-${Date.now()}`,
         title: clean,
-        owner: selectedAgent.name,
-        output: reply,
-        valueSar: 120000,
+        owner: selectedPerson.name,
+        wing: selectedPerson.wing,
+        output: generated,
+        contractValueSar: 120000,
         approved: false,
       },
       ...prev,
     ]);
 
-    setChats((prev) => [
-      { id: `u-${Date.now()}`, who: "وسام النغم", text: clean },
-      { id: `a-${Date.now() + 1}`, who: selectedAgent.name, text: reply },
+    setLogs((prev) => [
+      { id: `u-${Date.now()}`, sender: "وسام النغم", message: clean },
+      {
+        id: `a-${Date.now() + 1}`,
+        sender: selectedPerson.name,
+        message: generated,
+      },
       ...prev.slice(0, 5),
     ]);
 
-    setPromptText("");
+    setBriefInput("");
   };
 
-  const approveTask = (id: string) => {
+  const handleApproveTask = (id: string) => {
     setTasks((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, approved: true } : t))
+      prev.map((item) =>
+        item.id === id ? { ...item, approved: true } : item
+      )
     );
   };
 
   return (
-    <div dir="rtl" className="min-h-screen bg-[#07090d] text-zinc-100">
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-[#07090d]/90 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+    <div dir="rtl" className="min-h-screen bg-[#14110f] text-stone-100">
+      <header className="sticky top-0 z-30 border-b border-amber-900/40 bg-[#1b1613]/95 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
           <div>
-            <h1 className="text-base font-black text-white">
-              وسام النغم القابضة — المقر التفاعلي الفني
+            <h1 className="text-lg font-black text-amber-100">
+              وسام النغم القابضة — المكتب الرئيسي للأنشطة الفنية وحفلات الزواج
             </h1>
-            <p className="text-xs text-zinc-400">
-              بإشراف وسام النغم • إدارة وتطوير المواهب وحفلات الزواج والفرقة والصوت
+            <p className="text-xs text-stone-400">
+              بإشراف وسام النغم • إدارة وتطوير المواهب الفنية، التعاقد مع أهل
+              الحفل، والفرقة وهندسة الصوت
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={gatherInRoom}
-              className="rounded-xl bg-amber-400 px-3.5 py-2 text-xs font-black text-zinc-950 hover:bg-amber-300"
+              onClick={callBoardroomMeeting}
+              className="rounded-xl bg-amber-500 px-3.5 py-2 text-xs font-black text-stone-950 hover:bg-amber-400"
             >
-              اجتماع الفريق
+              اجتماع غرفة الاجتماعات
             </button>
             <button
               type="button"
-              onClick={spreadToDesks}
-              className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/10"
+              onClick={returnToWorkstations}
+              className="rounded-xl border border-amber-700/50 bg-[#2a221d] px-3.5 py-2 text-xs font-semibold text-amber-100 hover:bg-[#352b25]"
             >
-              توزيع على الأقسام
+              العودة إلى المكاتب
             </button>
             <button
               type="button"
-              onClick={() => setRunning((r) => !r)}
-              className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 text-xs font-bold text-emerald-300"
+              onClick={() => setAutoMove((m) => !m)}
+              className="rounded-xl border border-emerald-700/50 bg-emerald-950/60 px-3.5 py-2 text-xs font-bold text-emerald-300"
             >
-              {running ? "الحركة تعمل" : "تشغيل الحركة"}
+              {autoMove ? "الحركة نشطة" : "تشغيل الحركة"}
             </button>
             <Link
               href="/"
-              className="rounded-xl border border-white/15 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 hover:bg-zinc-800"
+              className="rounded-xl border border-stone-700 bg-stone-900 px-3.5 py-2 text-xs font-semibold text-stone-200 hover:bg-stone-800"
             >
               الرئيسية ←
             </Link>
@@ -361,172 +379,201 @@ export default function OfficePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-6 px-6 py-6">
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
-            <p className="text-xs text-zinc-400">قيمة العقود والحجوزات</p>
+      <main className="mx-auto max-w-7xl space-y-6 px-6 py-6">
+        <section className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-2xl border border-amber-900/40 bg-[#1f1915] p-4">
+            <p className="text-xs text-stone-400">قيمة العقود والحجوزات</p>
             <p className="mt-1 font-mono text-xl font-extrabold text-emerald-400">
-              {totalSar.toLocaleString("ar-SA")} ر.س
+              {totalContractsSar.toLocaleString("ar-SA")} ر.س
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
-            <p className="text-xs text-zinc-400">أعضاء الفريق</p>
+          <div className="rounded-2xl border border-amber-900/40 bg-[#1f1915] p-4">
+            <p className="text-xs text-stone-400">طاقم المكتب</p>
+            <p className="mt-1 text-xl font-extrabold text-amber-200">
+              {staff.length} أعضاء
+            </p>
+          </div>
+          <div className="rounded-2xl border border-amber-900/40 bg-[#1f1915] p-4">
+            <p className="text-xs text-stone-400">الملفات والمخرجات</p>
             <p className="mt-1 text-xl font-extrabold text-white">
-              {agents.length} أعضاء
+              {tasks.length} ملفات
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
-            <p className="text-xs text-zinc-400">المهام والمخرجات</p>
-            <p className="mt-1 text-xl font-extrabold text-amber-300">
-              {tasks.length} مخرجات
-            </p>
-          </div>
-        </div>
+        </section>
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <section className="grid gap-6 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-8">
-            <div className="relative h-[460px] w-full overflow-hidden rounded-3xl border border-white/10 bg-zinc-900/70">
-              <div
-                style={{ left: "50%", top: "50%" }}
-                className="pointer-events-none absolute flex h-24 w-48 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-amber-400/50 bg-amber-400/10 text-xs font-bold text-amber-200"
-              >
-                غرفة الاجتماعات
+            <div
+              className="relative h-[520px] w-full overflow-hidden rounded-3xl border-2 border-amber-900/60 shadow-2xl"
+              style={{
+                backgroundColor: "#261c15",
+                backgroundImage:
+                  "repeating-linear-gradient(90deg, rgba(255,220,175,0.04) 0px, rgba(255,220,175,0.04) 2px, transparent 2px, transparent 44px), repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 22px)",
+              }}
+            >
+              <div className="pointer-events-none absolute inset-x-6 top-3 flex justify-between text-[11px] font-bold text-amber-200/75">
+                <span className="rounded-lg border border-amber-700/40 bg-[#19130f]/90 px-3 py-1">
+                  نوافذ المكتب وإضاءة طبيعية
+                </span>
+                <span className="rounded-lg border border-amber-700/40 bg-[#19130f]/90 px-3 py-1">
+                  مقر وسام النغم القابضة
+                </span>
               </div>
 
-              {agents.map((agent) => {
-                const active = agent.id === selectedAgent.id;
+              <div className="pointer-events-none absolute left-4 top-16 rounded-xl border border-emerald-700/40 bg-[#1a241c]/90 px-3 py-1.5 text-[11px] font-bold text-emerald-200">
+                جناح التسويق والمواهب
+              </div>
+
+              <div className="pointer-events-none absolute right-4 top-16 rounded-xl border border-amber-700/40 bg-[#271e16]/90 px-3 py-1.5 text-[11px] font-bold text-amber-200">
+                جناح التعاقد والحجوزات
+              </div>
+
+              <div className="pointer-events-none absolute bottom-3 left-6 rounded-xl border border-cyan-800/40 bg-[#131d22]/90 px-3 py-1 text-[11px] font-bold text-cyan-200">
+                غرفة الصوت والمعدات
+              </div>
+
+              <div className="pointer-events-none absolute bottom-3 right-6 rounded-xl border border-violet-800/40 bg-[#1c1624]/90 px-3 py-1 text-[11px] font-bold text-violet-200">
+                ملفات العقود والالتزامات
+              </div>
+
+              {staff.map((member) => (
+                <div
+                  key={`desk-${member.id}`}
+                  style={{ left: `${member.deskX}%`, top: `${member.deskY + 5}%` }}
+                  className="pointer-events-none absolute h-9 w-24 -translate-x-1/2 -translate-y-1/2 rounded-xl border border-amber-300/25 bg-gradient-to-b from-[#6e472b] to-[#4a2e1b] shadow-md"
+                >
+                  <div className="mx-auto mt-1.5 h-2 w-10 rounded-sm bg-sky-200/40" />
+                </div>
+              ))}
+
+              <div
+                style={{ left: "50%", top: "53%" }}
+                className="pointer-events-none absolute flex h-28 w-64 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-3xl border-2 border-amber-400/50 bg-gradient-to-b from-[#5c3a21] to-[#3d2514] shadow-xl"
+              >
+                <span className="text-xs font-black text-amber-200">
+                  طاولة غرفة الاجتماعات
+                </span>
+                <span className="mt-0.5 text-[10px] text-amber-100/75">
+                  تنسيق حفلات الزواج والمواهب
+                </span>
+              </div>
+
+              {staff.map((member) => {
+                const isSelected = member.id === selectedPerson.id;
                 return (
                   <button
-                    key={agent.id}
+                    key={member.id}
                     type="button"
-                    onClick={() => setSelectedId(agent.id)}
-                    style={{ left: `${agent.x}%`, top: `${agent.y}%` }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-700"
+                    onClick={() => setSelectedId(member.id)}
+                    style={{ left: `${member.x}%`, top: `${member.y}%` }}
+                    className="group absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-all duration-700"
                   >
-                    <div className="mb-1 max-w-[140px] truncate rounded-full border border-white/15 bg-zinc-950 px-2 py-0.5 text-[10px] text-zinc-200">
-                      {agent.bubble}
+                    <div className="mb-1 max-w-[145px] truncate rounded-full border border-amber-500/30 bg-[#17120e]/95 px-2.5 py-0.5 text-[10px] font-semibold text-amber-100 shadow">
+                      {member.note}
                     </div>
                     <div
-                      className={`mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 text-sm font-black ${
-                        agent.badgeStyle
-                      } ${active ? "ring-4 ring-white/50" : ""}`}
+                      className={`mx-auto flex h-10 w-10 items-center justify-center rounded-full border-2 text-sm font-black shadow-lg transition-transform group-hover:scale-110 ${
+                        member.avatarBg
+                      } ${isSelected ? "scale-110 ring-4 ring-amber-300/70" : ""}`}
                     >
-                      {agent.badge}
+                      {member.badge}
                     </div>
-                    <span className="mt-1 block rounded bg-zinc-950/90 px-2 py-0.5 text-[10px] font-bold text-white">
-                      {agent.name}
+                    <span className="mt-1 block rounded-md border border-stone-700 bg-[#17120e]/95 px-2 py-0.5 text-[10px] font-bold text-white">
+                      {member.name}
                     </span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="rounded-3xl border border-white/10 bg-zinc-900/60 p-5">
-              <h2 className="mb-3 text-sm font-extrabold text-amber-300">
-                نقاشات الفريق
+            <div className="rounded-3xl border border-amber-900/40 bg-[#1f1915] p-5">
+              <h2 className="mb-3 text-sm font-black text-amber-300">
+                سجل النقاشات والعمل داخل المكتب
               </h2>
               <div className="space-y-2">
-                {chats.map((c) => (
+                {logs.map((entry) => (
                   <div
-                    key={c.id}
-                    className="rounded-2xl border border-white/5 bg-black/40 p-3 text-xs"
+                    key={entry.id}
+                    className="rounded-2xl border border-stone-800 bg-[#15110e] p-3 text-xs"
                   >
-                    <span className="font-bold text-white">{c.who}: </span>
-                    <span className="text-zinc-300">{c.text}</span>
+                    <span className="font-bold text-amber-200">
+                      {entry.sender}:{" "}
+                    </span>
+                    <span className="text-stone-300">{entry.message}</span>
                   </div>
                 ))}
               </div>
             </div>
           </div>
 
-          <aside className="flex flex-col justify-between space-y-4 rounded-3xl border border-white/10 bg-zinc-900/70 p-5 lg:col-span-4">
+          <aside className="flex flex-col justify-between space-y-4 rounded-3xl border border-amber-900/40 bg-[#1f1915] p-5 lg:col-span-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-black text-white">
-                  {selectedAgent.name}
+                  {selectedPerson.name}
                 </h2>
-                <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
-                  {selectedAgent.statusText}
+                <span className="rounded-full border border-emerald-700/40 bg-emerald-950/70 px-2.5 py-0.5 text-xs font-bold text-emerald-300">
+                  {selectedPerson.status}
                 </span>
               </div>
-              <p className="text-xs font-semibold text-amber-200">
-                {selectedAgent.role}
+              <p className="text-xs font-semibold text-amber-300">
+                {selectedPerson.role}
               </p>
-              <p className="text-xs text-zinc-400">القسم: {selectedAgent.zone}</p>
-              <div className="rounded-2xl border border-white/10 bg-black/40 p-3.5 text-xs leading-relaxed text-zinc-200">
-                {selectedAgent.latestIdea}
+              <p className="text-xs text-stone-400">
+                الموقع: {selectedPerson.wing}
+              </p>
+              <div className="rounded-2xl border border-amber-800/35 bg-[#15110e] p-3.5 text-xs leading-relaxed text-stone-200">
+                {selectedPerson.deliverable}
               </div>
             </div>
 
             <form
-              onSubmit={handleSendCommand}
-              className="space-y-2 border-t border-white/10 pt-4"
+              onSubmit={handleRequestSubmit}
+              className="space-y-2 border-t border-stone-800 pt-4"
             >
-              <label className="block text-xs font-bold text-white">
-                اطلب فكرة أو مهمة من {selectedAgent.name}:
+              <label className="block text-xs font-bold text-amber-100">
+                اطلب فكرة أو خطة أو عرض من {selectedPerson.name}:
               </label>
               <input
                 type="text"
-                value={promptText}
-                onChange={(e) => setPromptText(e.target.value)}
+                value={briefInput}
+                onChange={(e) => setBriefInput(e.target.value)}
                 placeholder="مثال: أفكار تسويقية لحجوزات الزواج..."
-                className="w-full rounded-xl border border-white/15 bg-black/60 px-3 py-2.5 text-xs text-white placeholder-zinc-500 focus:border-amber-400 focus:outline-none"
+                className="w-full rounded-xl border border-stone-700 bg-[#15110e] px-3 py-2.5 text-xs text-white placeholder-stone-500 focus:border-amber-400 focus:outline-none"
               />
               <button
                 type="submit"
-                className="w-full rounded-xl bg-amber-400 py-2.5 text-xs font-black text-zinc-950 hover:bg-amber-300"
+                className="w-full rounded-xl bg-amber-500 py-2.5 text-xs font-black text-stone-950 hover:bg-amber-400"
               >
-                إرسال الطلب
+                إرسال الطلب إلى {selectedPerson.name}
               </button>
             </form>
           </aside>
-        </div>
+        </section>
 
-        <section className="rounded-3xl border border-white/10 bg-zinc-900/60 p-6">
+        <section className="rounded-3xl border border-amber-900/40 bg-[#1f1915] p-6">
           <h2 className="mb-4 text-base font-black text-white">
-            سجل الأفكار والمهام
+            الأفكار والمهام والمخرجات الفنية
           </h2>
           <div className="grid gap-3 md:grid-cols-2">
             {tasks.map((task) => (
               <div
                 key={task.id}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-white/10 bg-black/40 p-4"
+                className="flex flex-col justify-between gap-3 rounded-2xl border border-stone-800 bg-[#15110e] p-4"
               >
                 <div>
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-bold text-amber-300">
-                      {task.owner}
+                      {task.owner} • {task.wing}
                     </span>
                     <span className="font-mono text-emerald-400">
-                      {task.valueSar.toLocaleString("ar-SA")} ر.س
+                      {task.contractValueSar.toLocaleString("ar-SA")} ر.س
                     </span>
                   </div>
                   <h3 className="mt-1.5 text-sm font-bold text-white">
                     {task.title}
                   </h3>
-                  <p className="mt-1 text-xs text-zinc-300">{task.output}</p>
+                  <p className="mt-1 text-xs text-stone-300">{task.output}</p>
                 </div>
 
-                <div className="flex justify-end">
-                  {task.approved ? (
-                    <span className="rounded-lg bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300">
-                      معتمد
-                    </span>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => approveTask(task.id)}
-                      className="rounded-lg bg-emerald-400 px-3 py-1 text-xs font-extrabold text-zinc-950 hover:bg-emerald-300"
-                    >
-                      اعتماد
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </main>
-    </div>
-  );
-}
+                <div className="flex justify
